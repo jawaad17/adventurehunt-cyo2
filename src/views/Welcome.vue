@@ -55,6 +55,8 @@
                 </ul>
             </div>
 
+            <p class="mt-5 mb-10 w-full max-w-xs"><a href="#" class="btn btn-primary w-full block">Get Started</a></p>
+
 		</div>
 
 		<p class="text-medium-gray text-xs mt-auto pt-10">
