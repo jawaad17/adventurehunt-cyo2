@@ -1,26 +1,18 @@
-import { createRouter, createWebHashHistory } from "vue-router";
-import Login from "../views/Login.vue";
+import { createMemoryHistory, createRouter as _createRouter, createWebHistory } from 'vue-router'
+import { routes } from './routes';
+import { createMiddleware } from './middleware';
 
-const routes = [
-  {
-    path: "/",
-    name: "Login",
-    component: Login,
-  },
-  {
-    path: "/welcome",
-    name: "Welcome",
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () =>
-      import(/* webpackChunkName: "about" */ "../views/Welcome.vue"),
-  },
-];
+export { createRouter }
 
-const router = createRouter({
-  history: createWebHashHistory(),
-  routes,
-});
+function createRouter(pinia) {
+  const router = _createRouter({
+    // use appropriate history implementation for server/client
+    // import.meta.env.SSR is injected by Vite.
+    history: import.meta.env.SSR ? createMemoryHistory() : createWebHistory(),
+    routes: routes
+  });
+  
+  createMiddleware({router, pinia});
 
-export default router;
+  return router;
+}

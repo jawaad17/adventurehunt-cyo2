@@ -24,7 +24,7 @@
 			"
 		>
 			<div class="mb-5">
-				<img alt="Vue logo" src="../assets/logo.png" />
+				<img alt="Vue logo" src="@/assets/logo.png" />
 			</div>
 
 			<form action="">

@@ -1,0 +1,21 @@
+<template>
+  <div>
+    <header>
+      <h4>Base App</h4>
+      <router-link to="/">home</router-link> |
+      <router-link to="/about">about</router-link> |
+      
+      <router-link to="/app/pars/1">App page</router-link> ||
+      <a href="/mocks">mocks</a> |
+      <router-link to="/logout">logout</router-link> |
+      
+    </header>
+    <section>
+      <router-view v-slot="{ Component }">
+      
+        <component :is="Component" />
+      
+    </router-view>
+    </section>
+  </div>
+</template>

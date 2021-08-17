@@ -1,24 +1,47 @@
-# cyo
+# VITE-SSR + VUE3
 
-## Project setup
-```
-npm install
-```
+ - Server Side Render
+ - uses vue-router/next
+ - uses Pinia for store https://pinia.esm.dev/
 
-### Compiles and hot-reloads for development
-```
-npm run serve
-```
 
-### Compiles and minifies for production
 ```
-npm run build
+npm i 
 ```
 
-### Lints and fixes files
+Run local dev
+
 ```
-npm run lint
+npm run devssr
+
 ```
 
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+Run local (build) ssr (prod in local)
+
+```
+npm run serve-ssr:dist
+
+```
+
+Build ssr version
+
+```
+npm run vbuild
+```
+
+### Files and Folders
+
+- rename `~.env` to `.env` for vite env config
+    - VITE_API_BASEURI = the api uri
+
+- `/src/pages/app` - main app pages folder
+- `/src/pages/mocks` - Mock folder for html and design mocks
+    - `Base.vue` - main layout for mocks. edit to add links (edit also mock-routes.js)
+
+- `/src/router/routes.js` - Main Route for the application
+- `/src/router/mock-routes.js` - Route for '/mocks
+
+
+## Gotchas
+
+- call images inside `/src/assests` folder like `<img src="@/assets/logo.png">`
