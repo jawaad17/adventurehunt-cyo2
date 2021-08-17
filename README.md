@@ -1,6 +1,6 @@
 # VITE-SSR + VUE3
 
- - Server Side Render
+ - Server Side Render (initial url load is created server-side.)
  - uses vue-router/next
  - uses Pinia for store https://pinia.esm.dev/
 
@@ -45,3 +45,5 @@ npm run vbuild
 ## Gotchas
 
 - call images inside `/src/assests` folder like `<img src="@/assets/logo.png">`
+- SSR may sometimes will not work for Components designed for clientside only
+    - to solve this use `<client-only>...</client-only>` 
