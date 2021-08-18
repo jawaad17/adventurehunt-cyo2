@@ -14,21 +14,30 @@ body {
     color: #333333;
 }
 
+.wrapper{
+    min-height: calc(100vh - 100px);
+}
+
 // Form
 .form-group {
-    @apply w-full mb-3;
+    @apply w-full mb-3 leading-tight;
 
     label {
         @apply text-medium-gray font-semibold;
     }
 
     input {
-        @apply bg-white border border-light-gray rounded w-full py-3 px-3 mt-2 transition-all duration-75 ease-in-out;
+        @apply bg-white border border-light-gray rounded w-full py-3 px-3 mt-2 transition-all duration-75 ease-in-out text-lg;
 
         &:focus {
             outline: none;
-            @apply border-brand-red;
+            @apply border border-brand-red;
+            box-shadow: none;
         }
+    }
+
+    small{
+        @apply text-medium-gray;
     }
 }
 
@@ -50,12 +59,24 @@ body {
         counter-reset: step;
         padding-left: 50px;
 
+        &.static{
+            &::before{
+                @apply absolute bg-brand-red;
+            }
+
+            li{
+                &::before{
+                    @apply absolute text-brand-red border-brand-red bg-white text-center flex items-center justify-center;
+                }
+            }
+        }
+
         &::before{
             content: '';
             width: 5px;
             left: 0px;
-            height: 90%;
-            @apply absolute bg-brand-red;
+            height: 300px;
+            @apply absolute bg-medium-gray;
 
             @media screen and (max-width: 640px){
                 left: 15px;
@@ -68,7 +89,7 @@ body {
             &::before{
                 counter-increment: step;
                 content: counter(step);
-                @apply absolute text-brand-red border-brand-red bg-white text-center flex items-center justify-center;
+                @apply absolute text-medium-gray border-medium-gray bg-white text-center flex items-center justify-center;
                 font-size: 16px;
                 font-weight: 600;
                 width: 40px;
@@ -80,6 +101,12 @@ body {
 
                 @media screen and (max-width: 640px){
                     left: -52px;
+                }
+            }
+
+            &.active{
+                &::before{
+                    @apply absolute text-brand-red border-brand-red bg-white text-center flex items-center justify-center;
                 }
             }
 
@@ -107,6 +134,50 @@ body {
                     right: 42px;
                 }
             }
+        }
+    }
+}
+
+.copyright{
+    @apply absolute text-medium-gray text-xs mt-auto pt-10 w-full text-center left-0;
+    top: 90%;
+    
+}
+
+// Sidebar
+
+.sidebar{
+    @apply absolute bg-white px-5 py-8 overflow-y-scroll;
+    height: calc(100vh - 100px);
+}
+
+// Popover
+.info{
+    h3{
+        @apply font-semibold text-xl tracking-tighter;
+
+        i{
+            @apply text-sm ml-2;
+        }
+    }
+    .tooltip{
+        @apply absolute z-10 text-white text-sm px-3 py-2 top-10;
+        background-color: #525E6D;
+
+        &::before{
+            @apply absolute;
+            content: '';
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 6.5px 11px 6.5px;
+            border-color: transparent transparent #525e6d transparent;
+            top: -10px;
+            left: 130px;
+        }
+
+        ul{
+            @apply list-disc pl-4 my-2;
         }
     }
 }

@@ -33,7 +33,7 @@
             <h1 class="text-2xl font-semibold tracking-tighter text-center mb-5 max-w-xl">Create an epic Treasure Hunt or Scavenger Hunt for your group in <span class="text-3xl text-brand-red">5 easy steps:</span></h1>
 
             <div class="steps">
-                <ul>
+                <ul class="static">
                     <li v-for="item in steps" :key="item.name">
                         <Popover class="relative">
                         <h3>{{ item.name }} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>

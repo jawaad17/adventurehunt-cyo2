@@ -1,6 +1,6 @@
 <template>
   <div>
-    <header>
+    <header class="absolute bottom-0 z-10">
       
       <router-link to="/">home</router-link> | mocks >>
       
@@ -25,7 +25,9 @@
   import { useRoute } from 'vue-router';
   const Pages = [
     'Login',
-    'Welcome'
+    'Welcome',
+    'Step-1',
+    'Step-2-A'
   ];
 
   export default {
