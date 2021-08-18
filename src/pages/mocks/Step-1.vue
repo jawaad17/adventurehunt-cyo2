@@ -180,7 +180,7 @@
                                                         <!-- <span :class="checked ? 'bg-blue-200' : ''">Startup</span> -->
                                                     </div>
                                                     <div>
-                                                        <p class="font-medium text-lg">Honor System – Recommended</p>
+                                                        <p class="font-medium text-lg tracking-tighter">Honor System – Recommended</p>
                                                         <small>Teams will automatically be approved when they submit that they’ve completed the required challenges.</small>
                                                     </div>
                                                 </div>
@@ -207,7 +207,7 @@
                                                         <!-- <span :class="checked ? 'bg-blue-200' : ''">Startup</span> -->
                                                     </div>
                                                     <div>
-                                                        <p class="font-medium text-lg">Strict</p>
+                                                        <p class="font-medium text-lg tracking-tighter">Strict</p>
                                                         <small>Requires you or someone in your group to manually review and approve all challenges to ensure no cheating. We recommend 1 verifier per 10 teams if this option is chosen.</small>
                                                     </div>
                                                 </div>
