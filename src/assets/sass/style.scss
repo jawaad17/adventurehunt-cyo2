@@ -61,10 +61,63 @@ body {
     }
 }
 
+.custom-checkbox{
+    display: block;
+    position: relative;
+    padding-left: 35px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+
+    input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+        height: 0;
+        width: 0;
+
+        &:checked ~ .checkmark:after {
+            display: block;
+        }
+    }
+
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 25px;
+        width: 25px;
+        background-color: #FFFFFF;
+        border: 1px solid #D3D7E0;
+        border-radius: 5px;
+
+        &:after {
+            content: "";
+            position: absolute;
+            display: none;
+
+            left: 7px;
+            top: 3px;
+            width: 8px;
+            height: 15px;
+            border: solid #DC3D3D;
+            border-width: 0 4px 4px 0;
+            transform: rotate(45deg);
+        }
+    }
+
+    
+}
+
+
+
 // Buttons
 
 .btn {
-    @apply border py-3 px-8 uppercase font-semibold rounded tracking-tighter text-center;
+    @apply border py-3 px-8 uppercase font-semibold rounded-lg tracking-tighter text-center;
 }
 
 .btn-primary {
@@ -76,7 +129,7 @@ body {
 }
 
 .btn-transparent{
-    @apply text-brand-red font-semibold tracking-tighter border py-3 px-8 border-brand-red rounded;
+    @apply text-brand-red font-semibold tracking-tighter border py-3 px-8 border-brand-red rounded-lg;
 }
 
 // Steps
@@ -86,6 +139,17 @@ body {
         @apply mt-5 relative flex flex-col items-start;
         counter-reset: step;
         padding-left: 50px;
+
+        .step-line{
+            width: 5px;
+            left: 0px;
+            height: 90%;
+            @apply absolute bg-brand-red;
+
+            @media screen and (max-width: 640px){
+                left: 15px;
+            }
+        }
 
         &.static{
             &::before{
@@ -103,7 +167,7 @@ body {
             content: '';
             width: 5px;
             left: 0px;
-            height: 300px;
+            height: 90%;
             @apply absolute bg-medium-gray;
 
             @media screen and (max-width: 640px){
@@ -142,6 +206,10 @@ body {
             h3{
                 @apply font-semibold text-lg tracking-tighter;
 
+                @media (max-width: 1280px){
+                    @apply text-base;
+                }
+
                 i{
                     @apply text-sm ml-2;
                 }
@@ -167,9 +235,7 @@ body {
 }
 
 .copyright{
-    @apply absolute text-medium-gray text-xs mt-auto pt-10 w-full text-center left-0;
-    top: 90%;
-    
+    @apply text-medium-gray text-xs mt-auto pt-10 w-full text-center left-0;
 }
 
 // Sidebar
@@ -227,5 +293,18 @@ body {
 .challenge-categories{
     a{
         height: 65px;
+    }
+}
+
+// Routes
+
+.create-route{
+    .loc-number{
+        width: 33px;
+        height: 45px;
+        background-image: url('/src/assets/images/map-marker.svg');
+        background-repeat: no-repeat;
+        background-position: center;
+        @apply mr-5 text-center text-white font-semibold pt-2 flex-shrink-0;
     }
 }
