@@ -7,8 +7,8 @@
     </header>
 
     <div class="w-10/12 mx-auto py-8">
-        <div class="flex">
-            <div class="w-full lg:w-1/5">
+        <div class="flex flex-col lg:flex-row">
+            <div class="w-full lg:w-1/4 2xl:w-1/5">
                 <div class="steps">
                     <ul>
                         <li class="active">
@@ -109,7 +109,7 @@
                 </div>
             </div>
 
-            <div class="w-full lg:w-4/5 lg:pl-20">
+            <div class="w-full lg:w-3/4 2xl:w-4/5 lg:pl-20">
                 <div class="py-8 px-5 lg:px-10 bg-white rounded-lg w-full border border-light-gray">
                     <div class="mb-5">
                         <h1 class="text-2xl font-semibold tracking-tighter">Add your hunt info</h1>
