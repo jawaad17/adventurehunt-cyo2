@@ -8,10 +8,10 @@
 
     <div class="w-full wrapper">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
-            <form>
+            <form v-for="stop in stops" :key="`_${stop.ctr}`" style="border: 1px solid yellow;">
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Select Stop 1 <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Select Stop {{stop.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -32,21 +32,20 @@
                             </PopoverPanel>
                         </transition>
                     </Popover>
-                    
+                    <a @click.prevent="mapStore.removeStop(stop.ctr)">del</a>
                     <Field type="text" name="" class="form-control" placeholder="Search for Location" />
 
                     <div class="flex py-5">
-                        <div class="loc-number">1</div>
+                        <div class="loc-number">{{stop.ctr}}</div>
                         <div>
-                            <p class="text-lg font-semibold tracking-tighter">La Estación Del Taco</p>
-                            <p class="text-sm">125 S Main St, Salt Lake City, UT 84101, United States</p>
+                            <p class="text-sm">{{stop.address}}</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Clue to Stop 1 <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Clue to Stop {{stop.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -75,7 +74,7 @@
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Challenges to Stop 1 <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Challenges to Stop {{stop.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -106,7 +105,9 @@
             </div>
         </div>
         <div class="lg:w-2/3 2xl:w-3/4 flex flex-col" style="float:right; border: 1px solid green;">
-            <p>sdsdssdssd</p>
+            <p>
+              <a @click="mapStore.$state.resetMapBounds = true" class="btn btn-primary">show all markers</a>
+            </p>
             
             <g-map
   :disableUI="false"
@@ -259,6 +260,7 @@
 </template>
 
 <script>
+import { useMap } from '@/hooks/app/wizard/step2';
 import GMap from '@/components/GMap.vue'
 
 import { ref } from 'vue'
@@ -295,9 +297,10 @@ export default {
         const apiKey = 'AIzaSyCR-Z1mE5SV3XR8EVsJv6y2VCoxV1mIKgk';
         
         const center = { lat: 40.689247, lng: -74.044502 }
+        const mapStore = useMap();
        
         return {
-            apiKey, center,
+            stops: mapStore.$state.stops, mapStore,
             isOpen,
             closeModal() {
                 isOpen.value = false

@@ -60,6 +60,7 @@ export const useAuth = defineStore('auth', {
         this.user = auth.userinfo;
         this.expires = auth.expires;
         localStorage.setItem('auth', JSON.stringify(auth))
+        waitFor(10);
         return true;
       } catch (e) {
         console.log(e);

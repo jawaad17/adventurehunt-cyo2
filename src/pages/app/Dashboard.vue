@@ -8,9 +8,18 @@
     </p>
   </div>
 </template>
-<script setup>
+<script>
   import { doFetch } from '@/hooks/utils';
 
-  const {data} = doFetch('my_hunt/all', {method: 'GET'});
+  export default {
+    setup() {
+      const {data} = doFetch('my_hunt/all', {method: 'GET'});
+
+      return {
+        data
+      }
+    }
+  }
+  
 
 </script>
