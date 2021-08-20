@@ -25,7 +25,8 @@ export const routes = [
     meta: {auth: true},
     component: () => import('@/pages/app/Base.vue'),
     children: [
-      {path: '', component: () => import('@/pages/app/Index.vue')},
+      {path: '', component: () => import('@/pages/app/Dashboard.vue')},
+      {path: 'view/:id/:step?/:sub?', component: () => import('@/pages/app/View.vue')},
       {path: 'pars/:id?', component: () => import('@/pages/app/Pars.vue')}
       
     ]

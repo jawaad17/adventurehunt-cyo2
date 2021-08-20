@@ -1,0 +1,54 @@
+import { useHunt } from '@/stores/hunt';
+
+const fmap = {
+  title: 'huntName',
+  startdate: 'huntDate',
+  cyo_pass: 'huntPassword',
+  cyo_location: 'huntLocation',
+  cyo_vemail: 'huntVerificationEmail',
+  cyo_vtype: 'huntVerificationType',
+  race_id: 'huntId'
+}
+
+function transformHuntData (h) {
+  if (h.startdate) {
+    h.startdate = h.startdate.split(' ')[0];
+  }
+
+  return h;
+}
+
+export default {
+  initVal () {
+    const huntStore = useHunt();
+    var fld, k, $h = transformHuntData(huntStore.$state.currentHunt.hunt);
+    var init = {};
+    
+    console.log(JSON.stringify($h))
+    for (fld in fmap) {
+      k = fmap[fld];
+      if ($h[fld]) init[k] = $h[fld];
+    }
+    return init;
+  },
+  
+  async process (data) {
+    const huntStore = useHunt();
+    //prepare step1 data for sending to API via wsave_info 
+    //console.log('process', huntStore.$state.currentHunt.hunt.race_id, data);
+    const raceId = huntStore.$state.currentHunt.hunt.race_id;
+    var post = {race_id: raceId};
+    var fld, k;
+    for (fld in fmap) {
+      k = fmap[fld];
+      if (data[k]) post[fld] = data[k];
+    }
+
+    var ok = true; //for now
+    huntStore.wsave_info(post);
+    //ok = await huntStore.syncWizard();
+    console.log('step1 logic', post, huntStore.$state)
+
+    return ok;
+  }
+}

@@ -5,6 +5,9 @@
       <router-link to="/">home</router-link> |
       <router-link to="/about">about</router-link> |
       
+      <router-link to="/app">dash</router-link> ||
+      <router-link to="/app/view/853/2/a">step 2 map</router-link> ||
+      
       <router-link to="/app/pars/1">App page</router-link> ||
       <a href="/mocks">mocks</a> |
       <router-link to="/logout">logout</router-link> |

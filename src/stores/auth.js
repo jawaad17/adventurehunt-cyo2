@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { createCookies } from '@vueuse/integrations';
+import { waitFor } from '@/hooks/helpers';
 
 import axios from 'axios';
 
@@ -24,7 +25,13 @@ export const useAuth = defineStore('auth', {
       auth: a
     }
   },
+  getters: {
+
+  },
   actions: {
+    getToken() {
+      return cookies.get(cookiename);
+    },
     initCookie (request) {
       ucookies = createCookies(request);
       cookies = ucookies([cookiename]);
@@ -60,6 +67,7 @@ export const useAuth = defineStore('auth', {
       return false;
     },
     async doLogout () {
+      waitFor(10);
       localStorage.clear();
       await this.removeAuthTag();
       return true;
