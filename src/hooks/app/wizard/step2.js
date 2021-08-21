@@ -1,4 +1,5 @@
 import { useHunt } from '@/stores/hunt';
+import { doFetch, $ax } from '@/hooks/utils';
 import { defineStore } from 'pinia'
 import { waitFor } from '@/hooks/helpers'
 import { useDebounceFn } from '@vueuse/core'
@@ -10,13 +11,16 @@ export const useMap = defineStore('map', {
   // other options...
   state() {
     return {
+      map_center: {},
       map: null,
       poly: null,
       markers: [],
       paths: [],
       stops: [],
       stopsRemapped: false,
-      resetMapBounds: false
+      resetMapBounds: false,
+      hasSuggestions: false,
+      suggestions: []
     }
   },
   getters: {
@@ -78,15 +82,157 @@ export const useMap = defineStore('map', {
       }  
       await waitFor(100);
       this.markers = [];
+    },
+
+    async getSuggestions(pos, dist) {
+      if (!dist) dist = 30;
+      const {lat, lng} = pos;
+      var url = `my_hunt/nearby?lat=${lat}&lng=${lng}&distance=${dist}`;
+      try {
+        var d = await $ax.get(url);
+        return d.data;
+      } catch (e) {
+        console.log(e)
+      }
+      
+      console.log('getSuggestion', d);
     }
   }
 })
 
 var MyMarkers = [];
+const mapStore = useMap();
+const MarkerIcons = {
+	'pinmap': 'M0-48c-9.8 0-17.7 7.8-17.7 17.4 0 15.5 17.7 30.6 17.7 30.6s17.7-15.4 17.7-30.6c0-9.6-7.9-17.4-17.7-17.4z',
+	'pinsquare': 'M22-48h-44v43h16l6 5 6-5h16z',
+	'shield': 'M18.8-31.8c.3-3.4 1.3-6.6 3.2-9.5l-7-6.7c-2.2 1.8-4.8 2.8-7.6 3-2.6.2-5.1-.2-7.5-1.4-2.4 1.1-4.9 1.6-7.5 1.4-2.7-.2-5.1-1.1-7.3-2.7l-7.1 6.7c1.7 2.9 2.7 6 2.9 9.2.1 1.5-.3 3.5-1.3 6.1-.5 1.5-.9 2.7-1.2 3.8-.2 1-.4 1.9-.5 2.5 0 2.8.8 5.3 2.5 7.5 1.3 1.6 3.5 3.4 6.5 5.4 3.3 1.6 5.8 2.6 7.6 3.1.5.2 1 .4 1.5.7l1.5.6c1.2.7 2 1.4 2.4 2.1.5-.8 1.3-1.5 2.4-2.1.7-.3 1.3-.5 1.9-.8.5-.2.9-.4 1.1-.5.4-.1.9-.3 1.5-.6.6-.2 1.3-.5 2.2-.8 1.7-.6 3-1.1 3.8-1.6 2.9-2 5.1-3.8 6.4-5.3 1.7-2.2 2.6-4.8 2.5-7.6-.1-1.3-.7-3.3-1.7-6.1-.9-2.8-1.3-4.9-1.2-6.4z',
+	'route': 'M24-28.3c-.2-13.3-7.9-18.5-8.3-18.7l-1.2-.8-1.2.8c-2 1.4-4.1 2-6.1 2-3.4 0-5.8-1.9-5.9-1.9l-1.3-1.1-1.3 1.1c-.1.1-2.5 1.9-5.9 1.9-2.1 0-4.1-.7-6.1-2l-1.2-.8-1.2.8c-.8.6-8 5.9-8.2 18.7-.2 1.1 2.9 22.2 23.9 28.3 22.9-6.7 24.1-26.9 24-28.3z',
+	'square': 'M-24-48h48v48h-48z',
+	'square_rounded': 'M24-8c0 4.4-3.6 8-8 8h-32c-4.4 0-8-3.6-8-8v-32c0-4.4 3.6-8 8-8h32c4.4 0 8 3.6 8 8v32z',
+	'pinf': "M27.648-41.399q0-3.816-2.7-6.516t-6.516-2.7-6.516 2.7-2.7 6.516 2.7 6.516 6.516 2.7 6.516-2.7 2.7-6.516zm9.216 0q0 3.924-1.188 6.444l-13.104 27.864q-.576 1.188-1.71 1.872t-2.43.684-2.43-.684-1.674-1.872l-13.14-27.864q-1.188-2.52-1.188-6.444 0-7.632 5.4-13.032t13.032-5.4 13.032 5.4 5.4 13.032z"
+};
+
+let suggestionMarkers = [];
+let cyoMarkers = [];
+
+function getMapViewableRadius(map) {
+  // http://stackoverflow.com/questions/3525670/radius-of-viewable-region-in-google-maps-v3
+  // Get Gmap radius / proximity start
+  // First, determine the map bounds
+  var bounds = map.getBounds();
+
+  // Then the points
+  var swPoint = bounds.getSouthWest();
+  var nePoint = bounds.getNorthEast();
+
+  // Now, each individual coordinate
+  var swLat = swPoint.lat();
+  var swLng = swPoint.lng();
+  var neLat = nePoint.lat();
+  var neLng = nePoint.lng();
+
+  var proximitymeter = google.maps.geometry.spherical.computeDistanceBetween(swPoint, nePoint);
+  var proximitymiles = proximitymeter * 0.000621371192;
+  //proxmity = proximitymiles;
+  //console.log("Proxmity " + proximitymiles + " miles");
+  return proximitymiles;
+}
+
+function getIcon (k) {
+  return {
+    path: MarkerIcons[k],
+    fillColor: '#cd4b5b',
+    fillOpacity: 1,
+    strokeColor: '#000',
+    strokeWeight: 3,
+    size: new google.maps.Size(21, 30),
+    scaledSize: new google.maps.Size(21, 30),
+    labelOrigin: new google.maps.Point(0,-30),
+    anchor: new google.maps.Point(0,0),
+  };
+}
+
+function makeSuggestionMarkers (data) {
+  resetSuggestionMarkers();
+  
+  console.log('ssss', data)
+  const mapStore = useMap();
+  const suggs = []; var m, marker = getIcon('shield');
+  var i = 0;
+  data.forEach((s) => {
+    var pos = {lat: parseFloat(s.lat), lng: parseFloat(s.lng)};
+    var d = {
+      position: pos,
+      title: s.title,
+      idid: s.idid,
+      rid: s.race_id,
+      map: mapStore.$state.map,
+      icon: marker,
+      draggable: true,
+      clickable: true,
+      label: s.title
+    };
+    m = new window.google.maps.Marker(d);
+    suggestionMarkers.push(m)
+    //suggs.push(m);
+    console.log('makeSuggestionMarkers', m)
+  });
+
+  //mapStore.$state.suggestions = suggs;
+}
+
+function resetSuggestionMarkers () {
+  const mapStore = useMap();
+  if (suggestionMarkers.length > 0) {
+    console.log('resetting')
+    
+    for (let i = 0; i < suggestionMarkers.length; i++) {
+      //if (markers[i].setMap) 
+      console.log('dddd', suggestionMarkers[i])
+      suggestionMarkers[i].setMap(null);
+    }
+
+    suggestionMarkers = [];
+    console.log('resetting done', suggestionMarkers)
+  }
+}
+
 export const mapLogic = {
+  async toggleSuggestions() {
+    const mapStore = useMap();
+  
+    var mapCenter = mapStore.$state.map.getCenter();
+    const {lat, lng} = mapCenter;
+    
+    const pos = {
+      lat: lat(),
+      lng: lng()
+    };
+    const dist = getMapViewableRadius(mapStore.$state.map);
+    console.log('map center is ', pos, dist);
+    
+
+    if (!mapStore.$state.hasSuggestions) {
+      var data = await mapStore.getSuggestions(pos, dist);
+      console.log('sssss', data)
+      if (data.data && data.status == 'success') {
+        mapStore.$state.suggestions = data.data;
+        makeSuggestionMarkers(data.data);
+      }
+      mapStore.$state.hasSuggestions = true;
+    } else {
+      this.hideSuggestions()
+      mapStore.$state.hasSuggestions = false;
+    }
+    console.log('mapStore.$state.has', data, mapStore.$state.hasSuggestions)
+  },
+  hideSuggestions() {
+    resetSuggestionMarkers();
+  
+  },
   deleteStop (ctr) {
     console.log('>>> inside deleteStop', ctr)
-    const mapStore = useMap();
+    
     mapStore.removeStop(ctr);
     this.reLoadMarkers();
   },
@@ -101,13 +247,13 @@ export const mapLogic = {
             i++;
           }
         })
-        
+        await mapStore.getSuggestions();
         this.redoPaths()
         if (updateBounds) this.setMapBounds()
     },
 
   async loadMarkers(updateBounds) {
-    const mapStore = useMap();
+    
       var stop, m, i = 0;
         this.resetMarkers();
         MyMarkers = [];
@@ -135,7 +281,7 @@ export const mapLogic = {
     },
 
     setPaths() {
-      const mapStore = useMap();
+      
       const paths = [];
       //mapStore.$state.poly.setMap(null);
       if (mapStore.totalStops > 1) {
@@ -153,7 +299,7 @@ export const mapLogic = {
     },
 
     setMapBounds() {
-      const mapStore = useMap();
+      
       const bounds = new google.maps.LatLngBounds()
       mapStore.$state.stops.forEach((stop) => {
         bounds.extend(stop.meta.position)
@@ -163,7 +309,7 @@ export const mapLogic = {
     },
 
     handleMarkerDrag2(event, marker) {
-      const mapStore = useMap();
+      
       console.log(`${event.latLng.lat()}, ${event.latLng.lng()}`);
 
       const pos = {lat: event.latLng.lat(), lng: event.latLng.lng()};
@@ -174,7 +320,7 @@ export const mapLogic = {
   },
 
   redoPaths() {
-      const mapStore = useMap();
+      
       mapStore.$state.poly.setMap(null);
       const paths = [];
       mapStore.$state.stops.forEach((s) => {
@@ -186,7 +332,7 @@ export const mapLogic = {
     },
 
     addMarker (obj) {
-      const mapStore = useMap();
+      
       //obj.icon = {...{},...icon};
       obj.map = mapStore.$state.map;
       var marker = new window.google.maps.Marker({...{}, ...obj });
@@ -210,8 +356,8 @@ export const mapLogic = {
       } catch (e) {
         
       }
-
-      const mapStore = useMap();
+      console.log('setAddress', location)
+      
       var address;
       mapStore.updateStop(meta, {address, position: location});
       var geocoder = new window.google.maps.Geocoder();
@@ -229,7 +375,7 @@ export const mapLogic = {
     },
 
     placeMarker(location) {
-      const mapStore = useMap();
+      
       const idx = mapStore.$state.stops.length;
       console.log('placeMarker', location, idx)
       
@@ -258,7 +404,7 @@ export const mapLogic = {
     },
     
      handleMarkerDrag(event, marker) {
-        const mapStore = useMap();
+        
         console.log(`${event.latLng.lat()}, ${event.latLng.lng()}`);
 
         const pos = {lat: event.latLng.lat(), lng: event.latLng.lng()};
@@ -269,8 +415,20 @@ export const mapLogic = {
     },
 
     handleMarkerClick(event, marker) {
-        console.log(`${event.latLng.lat()}, ${event.latLng.lng()}`, event);
-        infowindow.setContent(`<p>${marker.ctr}</p>`)
+      
+      var stop = mapStore.$state.stops[marker.index];
+      const address = stop.address || '';
+      var content = `<div>
+                        <b>Stop ${marker.ctr}</b><br>
+                        <p>${address}</p>
+                      </div>`;
+
+      const infowindow = new google.maps.InfoWindow({
+        content: '<p>S</p>',
+      });
+
+        console.log('handleMarkerClick', `${event.latLng.lat()}, ${event.latLng.lng()}`, event);
+        infowindow.setContent(content)
         infowindow.open({
           anchor: marker,
           map: mapStore.$state.map,

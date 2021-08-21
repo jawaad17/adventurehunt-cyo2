@@ -8,10 +8,10 @@
 
     <div class="w-full wrapper">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
-            <form v-for="stop in stops" :key="`_${stop.ctr}`" style="border: 1px solid yellow;">
+            <form style="border: 1px solid yellow;" v-if="cyoMapStore.currentRoute">
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Select Stop {{stop.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Select Stop {{cyoMapStore.currentRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -32,20 +32,20 @@
                             </PopoverPanel>
                         </transition>
                     </Popover>
-                    <a href="javascript:;" @click.prevent="removeStop(stop.ctr)">del</a>
+                    
                     <Field type="text" name="" class="form-control" placeholder="Search for Location" />
 
                     <div class="flex py-5">
-                        <div class="loc-number">{{stop.ctr}}</div>
+                        <div class="loc-number">{{cyoMapStore.currentRoute.ctr}}</div>
                         <div>
-                            <p class="text-sm">{{stop.address}}</p>
+                            <p class="text-sm">{{cyoMapStore.currentRoute.address}}</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Clue to Stop {{stop.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Clue to Stop {{cyoMapStore.currentRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -74,7 +74,7 @@
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Challenges to Stop {{stop.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Challenges to Stop  {{cyoMapStore.currentRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -261,7 +261,8 @@
 
 <script>
 import { useMap, pubsub, mapLogic } from '@/hooks/app/wizard/step2';
-import GMap from '@/components/GMap.vue'
+import GMap from '@/components/GMap.vue';
+import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
 
 import { ref } from 'vue'
 import {
@@ -293,18 +294,11 @@ export default {
     },
 
     setup() {
+        const cyoMapStore = useCyoMapStore();
         let isOpen = ref(false);
-        const apiKey = 'AIzaSyCR-Z1mE5SV3XR8EVsJv6y2VCoxV1mIKgk';
-        
-        const center = { lat: 40.689247, lng: -74.044502 }
-        const mapStore = useMap();
-        function removeStop(ctr) {
-            console.log('>> removeStop')
-          pubsub.emit('removedStop', ctr);
-          mapLogic.deleteStop(ctr);
-        }
+
         return {
-            stops: mapStore.$state.stops, mapStore, removeStop, mapLogic,
+            cyoMapLib, cyoMapStore,
             isOpen,
             closeModal() {
                 isOpen.value = false
