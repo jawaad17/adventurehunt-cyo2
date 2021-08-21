@@ -10,7 +10,7 @@
 
 <script>
 import { ref, onBeforeMount, onMounted, onUnmounted, watch } from "vue";
-import { useMap } from '@/hooks/app/wizard/step2';
+import { useMap, pubsub, mapLogic } from '@/hooks/app/wizard/step2';
 import { useDebounceFn } from '@vueuse/core'
 import { waitFor } from '@/hooks/helpers'
 
@@ -40,9 +40,14 @@ export default {
 
     // the map element in the templste
     const mapDivRef = ref(null);
+    var clickListener;
 
     onUnmounted(() => {
-      console.log('unmounting')
+      console.log('unmounting');
+
+      if (window.google.maps.event.addListener && clickListener) {
+        window.google.maps.event.removeListener(clickListener);
+      }
     });
     // load in the google script
     onMounted(() => {
@@ -63,7 +68,7 @@ export default {
         document.head.appendChild(googleMapScript);
       } else {
         if (window.initMap) {
-          window.initMap();
+          window.initMap(true);
         }
       }
       
@@ -73,7 +78,11 @@ export default {
     /**
      * this function is called as soon as the map is initialized
      */
-    window.initMap = () => {
+    
+
+    
+
+    window.initMap = (rerun) => {
       const mapStore = useMap();
       var MyMarkers = [];
       const stops = [];
@@ -116,38 +125,27 @@ export default {
           });
       }
 
-      var poly = new google.maps.Polyline({strokeColor: '#4986E7' });
+      var clickListener = window.google.maps.event.addListener(mapStore.$state.map, 'click', function(event) {
+          console.log('click=============>', mapStore.$state.stops.length)
+          useDebounceFn(mapLogic.placeMarker(event.latLng), 10);
+        });
 
-      async function loadMarkers(stops, updateBounds) {
-          resetMarkers();
-          //mapStore.$state.markers = [];
-          stops.forEach((stop) => {
-            var m = {...{}, ...stop.meta};
-            var marker = addMarker(m);
-            MyMarkers.push(marker)
-          })
-          setPaths()
-          if (updateBounds) setMapBounds()
-      }
+      
 
-      if (mapStore.$state.stops.length > 0 && MyMarkers.length < 1) {
-        (async () => {
-          loadMarkers(mapStore.$state.stops, true);
-        })()
-      }
-
-      watch(() => mapStore.$state.stopsRemapped, async (r) => {
+      /*watch(() => mapStore.$state.stopsRemapped, async (r) => {
         console.log('mapStore state updated', r, mapStore.$state.stops, mapStore.$state.markers)
 
-        if (r === true) {
-          console.log('>>>>>---------------', mapStore.$state.stops, mapStore.$state.markers)
-          console.log('reload markers');
-          loadMarkers(mapStore.$state.stops, false)
-          await waitFor(10)
-          mapStore.$state.stopsRemapped = false;
+        if (r == true) {
+          
+          mapStore.$patch((state) => {
+            state.stopsRemapped = false;
+          })
         }
         
-      });
+      });*/
+
+      /*
+
       watch(() => mapStore.$state.resetMapBounds, async (r) => {
         if (r === true) {
           setMapBounds();
@@ -155,111 +153,33 @@ export default {
           mapStore.$state.resetMapBounds = false;
         }
       });  
-      function resetMarkers() {
-        console.log('MyMarkers[i]', MyMarkers)
-        for(var i = 0; i < MyMarkers.length; i++) {
-          if (MyMarkers[i] && MyMarkers[i].setMap) MyMarkers[i].setMap(null);
-        }
-        MyMarkers = [];
-      }
-      function setPaths() {
-        const paths = [];
-        poly.setMap(null);
-        if (mapStore.$state.stops.length > 1) {
-          //const bounds = new google.maps.LatLngBounds()
-          for (let m of MyMarkers) {
-            //bounds.extend(m.position)
-            //console.log('ssssssss', m.position)
-            paths.push(m.position)
-          }
-          //console.log(bounds)
-          //if (markers.length > 3) this.$refs.map.fitBounds(bounds)
-          poly.setPath(paths);
-          poly.setMap(mapStore.$state.map);
-        }
-
-      }
-
-      function setMapBounds() {
-        const bounds = new google.maps.LatLngBounds()
-        for (let m of mapStore.$state.stops) {
-          bounds.extend(m.pos)
-        }
-        //console.log(bounds)
-        if (mapStore.$state.map) mapStore.$state.map.fitBounds(bounds)
-      }
-
-     
       
 
-      const input = document.getElementById("pac-input");
-      const searchBox = new window.google.maps.places.SearchBox(input);
+     */
+      if (rerun) {
 
-      mapStore.$state.map.controls[window.google.maps.ControlPosition.TOP_LEFT].push(input);
-      // Bias the SearchBox results towards current map's viewport.
-      mapStore.$state.map.addListener("bounds_changed", () => {
-        searchBox.setBounds(mapStore.$state.map.getBounds());
-      });
-      var smarkers = [];
-      searchBox.addListener("places_changed", () => {
-        const places = searchBox.getPlaces();
-        console.log('places', places)
-        if (places.length == 0) {
-          return;
+        if (mapStore.$state.stops.length > 0 && MyMarkers.length < 1) {
+          (async () => {
+            //alert('loader '+ MyMarkers.length)
+            mapLogic.loadMarkers(true);
+          })()
         }
 
-        // Clear out the old markers.
-        smarkers.forEach((marker) => {
-          smarkers.setMap(null);
-        });
-        smarkers = [];
-        // For each place, get the icon, name and location.
-        const bounds = new google.maps.LatLngBounds();
-        places.forEach((place) => {
-          if (!place.geometry || !place.geometry.location) {
-            console.log("Returned place contains no geometry");
-            return;
-          }
+      } else {
+        
+        
+        pubsub.on('removedStop', async (ctr) => {
+        const mapStore = useMap();
+        console.log('>>>>>------removedStop---------', ctr, mapStore.$state.stops)
+          //await mapStore.removeStop(ctr);
+          console.log('reload markers');
+          console.log('>>>>>-ddd-----removedStop---------', ctr, mapStore.$state.stops)
+          await waitFor(10)
+          //loadMarkers(true)
           
-
-          if (place.geometry.viewport) {
-            // Only geocodes have viewport.
-            bounds.union(place.geometry.viewport);
-          } else {
-            bounds.extend(place.geometry.location);
-          }
-        });
-        mapStore.$state.map.fitBounds(bounds);
-        
-        
       });
-
-      window.google.maps.event.addListener(mapStore.$state.map, 'click', function(event) {
-        console.log('click=============>', mapStore.$state.stops.length)
-        placeMarker(event.latLng, mapStore.$state.stops.length);
-      });
-    
-    function handleMarkerDrag(event, marker) {
-        console.log(`${event.latLng.lat()}, ${event.latLng.lng()}`);
-
-        const pos = {lat: event.latLng.lat(), lng: event.latLng.lng()};
-        setAddress(marker, pos);
-        console.log('>>>> handleMarkerDrag', mapStore.$state.stops)
-        setPaths()
-        
-    }
-
-    function handleMarkerClick(event, marker) {
-        console.log(`${event.latLng.lat()}, ${event.latLng.lng()}`, event);
-        infowindow.setContent(`<p>${marker.ctr}</p>`)
-        infowindow.open({
-          anchor: marker,
-          map: mapStore.$state.map,
-          shouldFocus: false,
-        });
-        
-    }
-    var icon = {
+      
+        var icon = {
         path: MarkerIcons.pinmap,
         fillColor: '#cd4b5b',
         fillOpacity: 1,
@@ -270,63 +190,58 @@ export default {
         labelOrigin: new google.maps.Point(0,-30),
         anchor: new google.maps.Point(0,0),
       };
-    function addMarker (obj) {
-      
-      //obj.icon = {...{},...icon};
-      obj.map = mapStore.$state.map;
-      const marker = new window.google.maps.Marker({...{}, ...obj });
-      marker.addListener('drag', (event) => useDebounceFn(handleMarkerDrag(event, marker), 300));
-      marker.addListener('dragend', (event) => useDebounceFn(handleMarkerDrag(event, marker), 300));
-      marker.addListener('click', (event) => handleMarkerClick(event, marker));
-      
-      //mapStore.$state.markers.push(marker);
-      MyMarkers.push(marker);
-      console.log('>>>>>---------------', mapStore.$state.stops, mapStore.$state.markers)
-      return marker;
-    }
 
-    function setAddress (meta, location) {
-      var address;
-      var geocoder = new window.google.maps.Geocoder();
-        geocoder.geocode({
-          'latLng': location
-        }, function(results, status) {
-          if (status == google.maps.GeocoderStatus.OK) {
-            if (results[0]) {
-              console.log('address is', results[0].formatted_address);
-              address = results[0].formatted_address;
-              mapStore.updateStop(meta, {address, position: location});
-            }
-          }
+        var poly = new window.google.maps.Polyline({strokeColor: '#4986E7' });
+        poly.setMap(mapStore.$state.map);
+        mapStore.$state.poly = poly;
+        const input = document.getElementById("pac-input");
+        const searchBox = new window.google.maps.places.SearchBox(input);
+
+        mapStore.$state.map.controls[window.google.maps.ControlPosition.TOP_LEFT].push(input);
+        // Bias the SearchBox results towards current map's viewport.
+        mapStore.$state.map.addListener("bounds_changed", () => {
+          searchBox.setBounds(mapStore.$state.map.getBounds());
         });
-    }
+        var smarkers = [];
+        searchBox.addListener("places_changed", () => {
+          const places = searchBox.getPlaces();
+          console.log('places', places)
+          if (places.length == 0) {
+            return;
+          }
 
-    function placeMarker(location, idx) {
-      console.log('placeMarker', location, idx)
+          // Clear out the old markers.
+          smarkers.forEach((marker) => {
+            smarkers.setMap(null);
+          });
+          smarkers = [];
+          // For each place, get the icon, name and location.
+          const bounds = new google.maps.LatLngBounds();
+          places.forEach((place) => {
+            if (!place.geometry || !place.geometry.location) {
+              console.log("Returned place contains no geometry");
+              return;
+            }
+            
+
+            if (place.geometry.viewport) {
+              // Only geocodes have viewport.
+              bounds.union(place.geometry.viewport);
+            } else {
+              bounds.extend(place.geometry.location);
+            }
+          });
+          mapStore.$state.map.fitBounds(bounds);
+          
+          
+        });
+
+
+
+      }
       
-      var meta = {
-            position: location, 
-            draggable: true,
-            clickable: true,
-            index: idx,
-            label: ''+ (idx + 1),
-            ctr: idx + 1
-            //meta: { position: location, active: true, lat: loc.lat, lng: loc.lng, title: null, clue: null, todos: null, clue_image: null, clue_image_path: null, clue_image_name: null, clue_location: null }
-
-        };
-        setAddress(meta, location);
-        addMarker(meta);
-        var address;
-        
-        const pos = {lat: location.lat(), lng: location.lng()};
-        var stop = {
-          meta, title: '', clue: '', challenge: '', pos, address
-        };
-        mapStore.addStop(stop);
-        console.log('>>>> STATE', mapStore.$state)
-        setPaths();
-    }
-
+    
+    
     
 
     };

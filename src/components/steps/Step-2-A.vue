@@ -32,7 +32,7 @@
                             </PopoverPanel>
                         </transition>
                     </Popover>
-                    <a @click.prevent="mapStore.removeStop(stop.ctr)">del</a>
+                    <a href="javascript:;" @click.prevent="removeStop(stop.ctr)">del</a>
                     <Field type="text" name="" class="form-control" placeholder="Search for Location" />
 
                     <div class="flex py-5">
@@ -106,7 +106,7 @@
         </div>
         <div class="lg:w-2/3 2xl:w-3/4 flex flex-col" style="float:right; border: 1px solid green;">
             <p>
-              <a @click="mapStore.$state.resetMapBounds = true" class="btn btn-primary">show all markers</a>
+              <a @click="mapLogic.setMapBounds()" class="btn btn-primary">show all markers</a>
             </p>
             
             <g-map
@@ -260,7 +260,7 @@
 </template>
 
 <script>
-import { useMap } from '@/hooks/app/wizard/step2';
+import { useMap, pubsub, mapLogic } from '@/hooks/app/wizard/step2';
 import GMap from '@/components/GMap.vue'
 
 import { ref } from 'vue'
@@ -298,9 +298,13 @@ export default {
         
         const center = { lat: 40.689247, lng: -74.044502 }
         const mapStore = useMap();
-       
+        function removeStop(ctr) {
+            console.log('>> removeStop')
+          pubsub.emit('removedStop', ctr);
+          mapLogic.deleteStop(ctr);
+        }
         return {
-            stops: mapStore.$state.stops, mapStore,
+            stops: mapStore.$state.stops, mapStore, removeStop, mapLogic,
             isOpen,
             closeModal() {
                 isOpen.value = false
