@@ -39,6 +39,8 @@ export const useHunt = defineStore('hunt', {
   actions: {
     async initHunt (id) {
       console.log('initHunt', id)
+      if (!id) return;
+      
       const url = `my_hunt/view?race_id=${id}`;
       try {
         const { data } = await $ax.get(url);

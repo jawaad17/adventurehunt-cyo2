@@ -8,7 +8,7 @@
 
     <div class="w-full wrapper">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
-            <form style="border: 1px solid yellow;" v-if="cyoMapStore.currentRoute">
+            <form style="border: 0px solid yellow;" v-if="cyoMapStore.getCurrentRoute()">
                 <div class="form-group mb-5">
                     <Popover class="relative info">
                         <h3>Select Stop {{cyoMapStore.currentRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
