@@ -1,5 +1,6 @@
 import { useAxios, useCookies } from '@vueuse/integrations';
 import { useAuth } from '@/stores/auth';
+import { useRouter } from 'vue-router';
 
 import axios from 'axios';
 const apiuri = import.meta.env.VITE_API_BASEURI;
@@ -15,6 +16,27 @@ if (t !== null) {
 
 
 const $ax = axios.create(conf);
+
+$ax.interceptors.response.use(function (response) {
+  // Any status code that lie within the range of 2xx cause this function to trigger
+  // Do something with response data
+
+  if(response.data && response.data.status === 'error') {
+    if (response.data?.token_issue === true) {
+      //re login is required
+      const router = useRouter();
+      a.doLogout();
+      router.push('/login');
+    }
+  }
+
+  return response;
+}, function (error) {
+  // Any status codes that falls outside the range of 2xx cause this function to trigger
+  // Do something with response error
+  console.log('ax error', error)
+  return Promise.reject(error);
+});
 
 function doFetch(url, configs) {
   if (!configs) configs = {method: 'GET'};
