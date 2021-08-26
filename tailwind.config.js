@@ -6,6 +6,9 @@ module.exports = {
   purge: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        'display': ['Alpaca-Scarlett-Demo', 'sans-serif'],
+      },
       colors: {
         red: '#dc3d3d',
         'brand-red': '#dc3d3d',

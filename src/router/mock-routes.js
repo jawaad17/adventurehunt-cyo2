@@ -8,4 +8,5 @@ export default [
   {path: 'Step-3', component: () => import('@/pages/mocks/Step-3.vue')},
   {path: 'Step-4', component: () => import('@/pages/mocks/Step-4.vue')},
   {path: 'Step-5', component: () => import('@/pages/mocks/Step-5.vue')},
+  {path: 'Dashboard', component: () => import('@/pages/mocks/Dashboard.vue')},
 ]

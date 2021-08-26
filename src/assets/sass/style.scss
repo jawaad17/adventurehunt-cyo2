@@ -2,6 +2,16 @@
 
 @import '@fortawesome/fontawesome-free/css/all.css';
 
+@font-face {
+    font-family: 'Alpaca-Scarlett-Demo';
+    src:  url('../fonts/Alpaca-Scarlett-Demo.ttf.woff') format('woff'),
+    url('../fonts/Alpaca-Scarlett-Demo.ttf.svg#Alpaca-Scarlett-Demo') format('svg'),
+    url('../fonts/Alpaca-Scarlett-Demo.ttf.eot'),
+    url('../fonts/Alpaca-Scarlett-Demo.eot?#iefix') format('embedded-opentype'); 
+    font-weight: normal;
+    font-style: normal;
+}
+
 #app {
     font-family: 'Work Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -235,7 +245,7 @@ body {
 }
 
 .copyright{
-    @apply text-medium-gray text-xs mt-auto pt-10 w-full text-center left-0;
+    @apply text-medium-gray text-xs mt-auto py-10 w-full text-center left-0;
 }
 
 // Sidebar
@@ -306,5 +316,74 @@ body {
         background-repeat: no-repeat;
         background-position: center;
         @apply mr-5 text-center text-white font-semibold pt-2 flex-shrink-0;
+    }
+}
+
+// Dashboard
+
+.nav{
+    li{
+        @apply mt-10;
+
+        -webkit-filter: invert(76%) sepia(6%) saturate(447%) hue-rotate(169deg) brightness(87%) contrast(81%);
+                filter: invert(76%) sepia(6%) saturate(447%) hue-rotate(169deg) brightness(87%) contrast(81%);
+
+        &.active{
+
+            -webkit-filter: invert(24%) sepia(71%) saturate(3092%) hue-rotate(347deg) brightness(97%) contrast(76%);
+                    filter: invert(24%) sepia(71%) saturate(3092%) hue-rotate(347deg) brightness(97%) contrast(76%);
+        }
+    }
+}
+
+.settings-btn{
+    -webkit-filter: invert(76%) sepia(6%) saturate(447%) hue-rotate(169deg) brightness(87%) contrast(81%);
+                filter: invert(76%) sepia(6%) saturate(447%) hue-rotate(169deg) brightness(87%) contrast(81%);
+}
+
+.breadcrumbs{
+    @apply flex items-center text-sm font-semibold text-medium-gray;
+
+    a{
+        @apply text-brand-red;
+    }
+}
+.hunts-list{
+   
+    thead{
+        @apply text-medium-gray font-semibold;
+
+        td{
+            @apply p-5;
+
+            &:nth-child(3){
+                @apply text-center;
+            }
+
+            &:last-child{
+                @apply text-center;
+            }
+        }
+    }
+    tbody{
+        @apply bg-white;
+
+        tr{
+            &:last-child{
+                td{
+                    @apply border-0;
+                }
+            }
+        }
+
+        td{
+            @apply p-6 font-medium border-b border-light-gray;
+
+            &:nth-child(3){
+                @apply text-center;
+            }
+        
+        }
+        
     }
 }

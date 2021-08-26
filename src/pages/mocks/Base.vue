@@ -31,7 +31,8 @@
     'Step-2-D',
     'Step-3',
     'Step-4',
-    'Step-5'
+    'Step-5',
+    'Dashboard'
   ];
 
   export default {
