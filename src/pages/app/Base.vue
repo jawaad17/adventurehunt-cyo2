@@ -1,6 +1,6 @@
 <template>
   <div>
-    <header>
+    <header v-if="DEBUG">
       <h4>Base App</h4>
       <router-link to="/">home</router-link> |
       <router-link to="/about">about</router-link> |
@@ -22,3 +22,14 @@
     </section>
   </div>
 </template>
+<script>
+export default {
+  setup() {
+    const DEBUG = import.meta.env.VITE_DEBUG || false;
+    //console.log('debug', DEBUG)
+    return {
+      DEBUG
+    }
+  }
+}
+</script>

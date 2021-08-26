@@ -8,7 +8,7 @@ export const routes = [
   { path: '/', 
     meta: {auth: true},
     component: () => import('@/pages/app/Base.vue'),
-    //redirect: '/app' 
+    redirect: '/app' 
     //component: Home, meta: { title: 'Home' } 
   },
   {

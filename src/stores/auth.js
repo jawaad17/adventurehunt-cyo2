@@ -26,9 +26,28 @@ export const useAuth = defineStore('auth', {
     }
   },
   getters: {
-
+    myFirstName (state) {
+      return state.user?.firstname;
+    }
   },
   actions: {
+    initMe () {
+      if (!this.user && this.isLoggedIn()) {
+            var a;
+        try {
+          a = JSON.parse(localStorage.getItem('auth'));
+          this.user = a.userinfo;
+          this.token = a.token;
+          this.expires = a.expires;
+        } catch (e) {
+
+        }
+      }
+    },
+    getFirstName () {
+      return this.user?.firstname || 'Hunter';
+    },
+
     getToken() {
       return cookies.get(cookiename);
     },
