@@ -1,8 +1,6 @@
 <template>
   
-  <h1>View {{id}} {{step}} {{subStep}} </h1>
   <client-only>
-    <p>client</p>
     <Welcome :id="id" v-if="step == ''" />
     <Step1 v-if="step == '1'" />
     <Step2A v-if="step == '2' && subStep == 'a' " />
