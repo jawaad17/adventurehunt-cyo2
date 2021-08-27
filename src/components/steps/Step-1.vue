@@ -155,6 +155,8 @@ import { Field, useForm } from 'vee-validate'
 import { useHunt } from '@/stores/hunt';
 import SideBar from '@/components/steps/SideBar.vue';
 import logic from '@/hooks/app/wizard/step1';
+import { useRouter } from 'vue-router';
+
 
 export default {
 
@@ -171,6 +173,9 @@ export default {
 
   setup() {
     const hunt = useHunt();
+    const router = useRouter();
+    
+    //console.log('eee', hunt.getCurrentId(), hunt.$state.currentHunt.hunt.race_id);
     const challengeVerification = ref('honor');
 
     const huntData = hunt.$state.currentHunt.hunt;
@@ -182,10 +187,14 @@ export default {
 
 
     const onSubmit = handleSubmit(async (data) => {
+      const id = hunt.getCurrentId();
+      const url = `/app/view/${id}/2/a`;
       data.huntVerificationType = challengeVerification.value;
       const ok = await logic.process(data);
+      console.log(ok)
       if (ok) {
         //redirect to step2-a
+        router.push(url);
       }
     })
 

@@ -22,7 +22,7 @@
     },
     async setup() {
       const hunt = useHunt();
-      
+
       const id = useRouteParams('id', async (upId) => {
         await hunt.initHunt(upId);
       });
@@ -40,15 +40,15 @@
       }
 */
 
-      const huntData = hunt.$state.currentHunt.hunt
-      console.log('>>>>', huntData.race_id, hunt.getCurrent, hunt.$state)
-
+      //const huntData = hunt.$state.currentHunt.hunt
+      //console.log('>>>>', huntData.race_id, hunt.getCurrent, hunt.$state)
+/*
       watch(() => hunt.$state, () => {
         console.log('Hunt State Watcher ', hunt.$state)
       })
-
+*/
       return {
-        hunt, id, step, huntData, subStep
+        hunt, id, step, subStep
       }
     }
   }

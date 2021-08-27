@@ -13,6 +13,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
     return {
       routes: {},
       current: null,
+      focusedRoute: null
     }
   },
   getters: {
@@ -27,9 +28,19 @@ export const useCyoMapStore = defineStore('cyomapstore', {
   actions: {
     getCurrentRoute () {
       const c = this.current;
+      console.log('getCurrentRoute', c, this.routes)
       if (!c) return;
       
       return this.routes[c];
+    },
+    setRouteData (routeId, key, val, add) {
+      console.log('setRouteData', {routeId, key, val, add})
+      if (!add) {
+        this.routes[routeId][key] = val;
+      } else {
+        if (!this.routes[routeId][key]) this.routes[routeId][key] = [];
+        this.routes[routeId][key].push(val);
+      }
     }
   }
 });
@@ -66,6 +77,58 @@ class MapCreate {
     var center = await this.getCenterViaBrowser();
     this.map.setCenter(center);
     this.initMapEvent();
+
+    const input = document.getElementById("search-box");
+    this.searchBox = new this.gmap.places.SearchBox(input);
+    this.searchEl = input;
+    this.initSearchBoxEvents();
+  }
+
+  initSearchBoxEvents () {
+    //set searching only on the bounds of the current view of the map
+    this.searchBox.setBounds(this.map.getBounds());
+    this.map.addListener("bounds_changed", () => {
+      this.searchBox.setBounds(this.map.getBounds());
+    });
+  
+    var smarkers = [];
+    this.searchBox.addListener("places_changed", () => {
+        const places = this.searchBox.getPlaces();
+        console.log('places', places)
+        if (places.length == 0) {
+          return;
+        }
+
+        // Clear out the old markers.
+        smarkers.forEach((marker) => {
+          smarkers.setMap(null);
+        });
+        smarkers = [];
+        // For each place, get the icon, name and location.
+        const bounds = new this.gmap.LatLngBounds();
+        const loc = places[0].geometry.location;
+        const pos = {lat: loc.lat(), lng: loc.lng()};
+        this.addStopMarker(pos);
+        this.searchEl.value = '';
+        /*
+        places.forEach((place) => {
+          if (!place.geometry || !place.geometry.location) {
+            console.log("Returned place contains no geometry");
+            return;
+          }
+          
+
+          if (place.geometry.viewport) {
+            // Only geocodes have viewport.
+            bounds.union(place.geometry.viewport);
+          } else {
+            bounds.extend(place.geometry.location);
+          }
+        });
+        */
+        //this.map.fitBounds(bounds);
+      });
+
   }
 
   async getCenterViaBrowser() {
@@ -95,8 +158,12 @@ class MapCreate {
   }
 
   placeStopMarker (event) {
-    const ctr = this.stopmarkers.length + 1;
     const pos = {lat: event.latLng.lat(), lng: event.latLng.lng()};
+    this.addStopMarker(pos);
+  }
+
+  addStopMarker(pos) {
+    const ctr = this.stopmarkers.length + 1;
     const id = 'm:' + nanoid(8);
     var stop = {
       id,
@@ -111,7 +178,7 @@ class MapCreate {
       meta: {},
     };
     var marker = new this.gmap.Marker(stop);
-    this.store.$state.routes[id] = {location: pos, address: '', ctr};
+    this.store.$state.routes[id] = {id, ctr, location: pos, address: '', clue: null, challenges: []};
     this.setAddress(marker);
     this.setCurrent(marker);
     this.stopmarkers.push(marker);
@@ -120,6 +187,28 @@ class MapCreate {
     this.addStopLines();
 
     this.showPathDirection();
+
+    setTimeout(() => {
+      this.setMapBounds();
+    
+    }, 800)
+    
+    console.log('getCurrentRoute', this.store.getCurrentRoute())
+  }
+  
+  setMapBounds() {
+    if (this.stopmarkers.length < 1) return;
+    var p, loc;
+    const bounds = new this.gmap.LatLngBounds()
+    for (var i = 0; i < this.stopmarkers.length; i++) {
+      loc = this.stopmarkers[i].position;
+      //p = new this.gmap.LatLng(parseFloat(loc.lat), parseFloat(loc.lng));
+      bounds.extend(loc)
+    }
+    console.log('setMapBounds', bounds)
+    this.map.fitBounds(bounds)
+
+    if (this.stopmarkers.length == 1) this.map.setZoom(10);
   }
 
   addStopLines () {
@@ -253,8 +342,11 @@ class MapCreate {
   }
 
   setCurrent (marker) {
-    console.log('this.setCurrent', marker.id)
-    this.store.$state.current = marker.id;
+    console.log('this.setCurrent', marker.id);
+    const store = useCyoMapStore();
+    store.$state.current = marker.id;
+
+    store.$state.focusedRoute = store.$state.routes[marker.id];
   }
 
   
@@ -326,9 +418,146 @@ class MapCreate {
     }
 
   }
+
+  async getSuggestions(pos, dist) {
+    if (!dist) dist = 30;
+    const {lat, lng} = pos;
+    var url = `my_hunt/nearby?lat=${lat}&lng=${lng}&distance=${dist}`;
+    try {
+      var d = await $ax.get(url);
+      return d.data;
+    } catch (e) {
+      console.log(e)
+    }
+    
+    console.log('getSuggestion', d);
+  }
+
+  async toggleSuggestions() {
+    
+    var mapCenter = this.map.getCenter();
+    const {lat, lng} = mapCenter;
+    
+    const pos = {
+      lat: lat(),
+      lng: lng()
+    };
+    const dist = getMapViewableRadius(this.map);
+    console.log('map center is ', pos, dist);
+    
+
+    if (!this.suggestmarkers.length < 1) {
+      var data = await this.getSuggestions(pos, dist);
+      console.log('sssss', data)
+      if (data.data && data.status == 'success') {
+        this.makeSuggestionMarkers(data.data);
+      }
+      
+    } else {
+      this.hideSuggestions()
+      
+    }
+    
+  }
+
+  makeSuggestionMarkers (data) {
+    this.resetSuggestionMarkers();
+    
+    console.log('ssss', data)
+  
+    const suggs = []; var m, marker = getIcon('shield');
+    var i = 0;
+    data.forEach((s) => {
+      var pos = {lat: parseFloat(s.lat), lng: parseFloat(s.lng)};
+      var d = {
+        position: pos,
+        title: s.title,
+        idid: s.idid,
+        rid: s.race_id,
+        map: this.map,
+        icon: marker,
+        draggable: true,
+        clickable: true,
+        label: s.title
+      };
+      m = new window.google.maps.Marker(d);
+      this.suggestmarkers.push(m)
+      //suggs.push(m);
+      console.log('makeSuggestionMarkers', m)
+    });
+  
+    //mapStore.$state.suggestions = suggs;
+  }
+  
+  resetSuggestionMarkers () {
+    const mapStore = useMap();
+    if (this.suggestmarkers.length > 0) {
+      console.log('resetting')
+      
+      for (let i = 0; i < this.suggestmarkers.length; i++) {
+        //if (markers[i].setMap) 
+        
+        this.suggestmarkers[i].setMap(null);
+      }
+  
+      this.suggestmarkers = [];
+      console.log('resetting done')
+    }
+  }
 }
 
 function $$(r) {
   return document.querySelectorAll(r);
 }
+
+const MarkerIcons = {
+	'pinmap': 'M0-48c-9.8 0-17.7 7.8-17.7 17.4 0 15.5 17.7 30.6 17.7 30.6s17.7-15.4 17.7-30.6c0-9.6-7.9-17.4-17.7-17.4z',
+	'pinsquare': 'M22-48h-44v43h16l6 5 6-5h16z',
+	'shield': 'M18.8-31.8c.3-3.4 1.3-6.6 3.2-9.5l-7-6.7c-2.2 1.8-4.8 2.8-7.6 3-2.6.2-5.1-.2-7.5-1.4-2.4 1.1-4.9 1.6-7.5 1.4-2.7-.2-5.1-1.1-7.3-2.7l-7.1 6.7c1.7 2.9 2.7 6 2.9 9.2.1 1.5-.3 3.5-1.3 6.1-.5 1.5-.9 2.7-1.2 3.8-.2 1-.4 1.9-.5 2.5 0 2.8.8 5.3 2.5 7.5 1.3 1.6 3.5 3.4 6.5 5.4 3.3 1.6 5.8 2.6 7.6 3.1.5.2 1 .4 1.5.7l1.5.6c1.2.7 2 1.4 2.4 2.1.5-.8 1.3-1.5 2.4-2.1.7-.3 1.3-.5 1.9-.8.5-.2.9-.4 1.1-.5.4-.1.9-.3 1.5-.6.6-.2 1.3-.5 2.2-.8 1.7-.6 3-1.1 3.8-1.6 2.9-2 5.1-3.8 6.4-5.3 1.7-2.2 2.6-4.8 2.5-7.6-.1-1.3-.7-3.3-1.7-6.1-.9-2.8-1.3-4.9-1.2-6.4z',
+	'route': 'M24-28.3c-.2-13.3-7.9-18.5-8.3-18.7l-1.2-.8-1.2.8c-2 1.4-4.1 2-6.1 2-3.4 0-5.8-1.9-5.9-1.9l-1.3-1.1-1.3 1.1c-.1.1-2.5 1.9-5.9 1.9-2.1 0-4.1-.7-6.1-2l-1.2-.8-1.2.8c-.8.6-8 5.9-8.2 18.7-.2 1.1 2.9 22.2 23.9 28.3 22.9-6.7 24.1-26.9 24-28.3z',
+	'square': 'M-24-48h48v48h-48z',
+	'square_rounded': 'M24-8c0 4.4-3.6 8-8 8h-32c-4.4 0-8-3.6-8-8v-32c0-4.4 3.6-8 8-8h32c4.4 0 8 3.6 8 8v32z',
+	'pinf': "M27.648-41.399q0-3.816-2.7-6.516t-6.516-2.7-6.516 2.7-2.7 6.516 2.7 6.516 6.516 2.7 6.516-2.7 2.7-6.516zm9.216 0q0 3.924-1.188 6.444l-13.104 27.864q-.576 1.188-1.71 1.872t-2.43.684-2.43-.684-1.674-1.872l-13.14-27.864q-1.188-2.52-1.188-6.444 0-7.632 5.4-13.032t13.032-5.4 13.032 5.4 5.4 13.032z"
+};
+
+
+function getMapViewableRadius (map) {
+  // http://stackoverflow.com/questions/3525670/radius-of-viewable-region-in-google-maps-v3
+  // Get Gmap radius / proximity start
+  // First, determine the map bounds
+  var bounds = map.getBounds();
+
+  // Then the points
+  var swPoint = bounds.getSouthWest();
+  var nePoint = bounds.getNorthEast();
+
+  // Now, each individual coordinate
+  var swLat = swPoint.lat();
+  var swLng = swPoint.lng();
+  var neLat = nePoint.lat();
+  var neLng = nePoint.lng();
+
+  var proximitymeter = google.maps.geometry.spherical.computeDistanceBetween(swPoint, nePoint);
+  var proximitymiles = proximitymeter * 0.000621371192;
+  //proxmity = proximitymiles;
+  //console.log("Proxmity " + proximitymiles + " miles");
+  return proximitymiles;
+}
+
+function getIcon (k) {
+  return {
+    path: MarkerIcons[k],
+    fillColor: '#cd4b5b',
+    fillOpacity: 1,
+    strokeColor: '#000',
+    strokeWeight: 3,
+    size: new google.maps.Size(21, 30),
+    scaledSize: new google.maps.Size(21, 30),
+    labelOrigin: new google.maps.Point(0,-30),
+    anchor: new google.maps.Point(0,0),
+  };
+}
+
+
+
 export const cyoMapLib = new MapCreate();

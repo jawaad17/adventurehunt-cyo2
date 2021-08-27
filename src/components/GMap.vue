@@ -5,6 +5,7 @@
       class="controls"
       type="text"
       placeholder="Search Box"
+      style="display:none"
     />
     <div id="map-suggest" style="background: #ccc; padding:">
       <input type="checkbox" @change="mapLogic.toggleSuggestions()"> show suggestions

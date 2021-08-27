@@ -8,7 +8,8 @@
 
     <div class="w-full wrapper">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
-            <form style="border: 0px solid yellow;" v-if="cyoMapStore.getCurrentRoute()">
+          <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
+            <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapStore.$state.focusedRoute">
                 <div class="form-group mb-5">
                     <Popover class="relative info">
                         <h3>Select Stop {{cyoMapStore.currentRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
@@ -33,7 +34,7 @@
                         </transition>
                     </Popover>
                     
-                    <Field type="text" name="" class="form-control" placeholder="Search for Location" />
+                    
 
                     <div class="flex py-5">
                         <div class="loc-number">{{cyoMapStore.currentRoute.ctr}}</div>
@@ -67,7 +68,7 @@
                         </transition>
                     </Popover>
                     
-                    <textarea></textarea>
+                    <textarea @change="cyoMapStore.setRouteData(cyoMapStore.currentRoute.id, 'clue', $event.target.value)"></textarea>
 
                     
                 </div>
@@ -95,7 +96,14 @@
                             </PopoverPanel>
                         </transition>
                     </Popover>
+                    <div class="mt-5">
+                      <div v-for="chl in cyoMapStore.currentRoute.challenges" :key="chl.id" class="flex">
+                        <p class="text-brand-red font-bold mr-5 flex-shrink-0 text-lg">1</p>
+                          <div><p class="text-lg font-medium">{{chl.challenge}}</p><p>
+                          <span class="text-medium-gray text-sm">{{chl.points}} points</span></p></div>
+                        </div>
                     
+                    </div>
                     <div class="mt-5"><button type="button" @click="openModal" class="btn-link">+ Add Challenge</button></div>
                 </div>
             </form>
@@ -163,80 +171,34 @@
                 </DialogTitle>
 
                 <div class="challenge-categories flex flex-wrap items-center justify-center gap-4 mb-10">
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/funtailgategames.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Fun Tailgate Games</p>
+                    
+                    <a href="javascript:;" @click="pickedChallenge = name"
+                        v-for="( value, name ) in challenges" :key="name"
+                        class="flex items-center border border-light-gray px-5 py-3 rounded">
+                        <div class="mr-5"><img :src="getSrc(value.icon)" alt=""></div>
+                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">{{value.name}}</p>
                     </a>
 
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/sports.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Sports</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/teamunity.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Team Unity</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/promotional.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Promotional</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/nostalgicchildhood.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Nostalgic Childhood</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/brain.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Brain</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/socialtrends.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Social Trends</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/funny.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Funny</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/dogood.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Do Good / Feel Good</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/swimsuit.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Swimsuit</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/water.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Water, No Swimsuit</p>
-                    </a>
-
-                    <a href="#" class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img src="@/assets/images/snow.svg" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">Snow</p>
-                    </a>
+                   
                 </div>
 
                 <div class="form-group mb-5">
                     <label for="">Challenge</label>
-                    <select class="form-control">
-                        <option value="">Tandem bike ride (equipment not provided)</option>
+                    <select @change="setChallenge($event)" class="form-control">
+                        <option value=""></option>
+                        <option v-for="item in hunt.getChallenges(pickedChallenge)" :key="item.id" :value="item.id">
+                            {{item.name}}
+                        </option>
                     </select>
                 </div>
 
                 <div class="form-group mb-5">
                     <label for="">Points for This Challenge</label>
-                    <select class="form-control">
-                        <option value="">1</option>
-                        <option value="">2</option>
-                        <option value="">3</option>
+                    <select @change="setChallengePoint($event)" class="form-control">
+                      <option value=""></option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
                     </select>
                 </div>
                 
@@ -245,7 +207,7 @@
                     <button
                     type="button"
                     class="btn btn-primary"
-                    @click="closeModal"
+                    @click="addChallenge(cyoMapStore.currentRoute.id)"
                     >
                     Add Challenge
                     </button>
@@ -263,6 +225,7 @@
 import { useMap, pubsub, mapLogic } from '@/hooks/app/wizard/step2';
 import GMap from '@/components/GMap.vue';
 import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
+import { useHunt } from '@/stores/hunt';
 
 import { ref } from 'vue'
 import {
@@ -277,6 +240,14 @@ import {
         DialogTitle, 
 } from '@headlessui/vue'
 import { Field, useForm } from 'vee-validate'
+
+//needs testing on build
+const getSrc = (name) => {
+    const path = `/src/assets/images/${name}`;
+//    console.log('getsrc', path)
+    const modules = import.meta.globEager("/src/assets/images/*.svg");
+    return modules[path].default;
+  };
 
 export default {
     name: "Step-2",
@@ -294,19 +265,49 @@ export default {
     },
 
     setup() {
+        const hunt = useHunt();
         const cyoMapStore = useCyoMapStore();
         let isOpen = ref(false);
+        const challenges = hunt.$state.challenges;
+        let pickedChallenge = ref();
+        let chl = ref({id: null, challenge: null, points: null});
+        const closeModal = () => {
+          isOpen.value = false
+        };
+        const openModal = () => {
+          isOpen.value = true
+        };
+        
+        function setChallenge (e) {
+          const v = e.target.value;
+          const txt = e.target.options[e.target.options.selectedIndex].text;
+          chl.value.challenge = txt;
+          chl.value.id = v;
+          
+          console.log(v, txt)
+        }
+        function setChallengePoint (e) {
+          const v = e.target.value;
+          chl.value.points = v;
+        }
+
+        function addChallenge(id) {
+          if (!chl.value.challenge || !chl.value.points) {
+            alert('Please set challeng and points.')
+            return;
+          }
+          cyoMapStore.setRouteData(id, 'challenges', chl.value, true);
+
+          chl.value = {id: null, challenge: null, points: null};
+          closeModal();
+        }
 
         return {
-            cyoMapLib, cyoMapStore,
+            cyoMapLib, cyoMapStore, hunt, challenges, getSrc, pickedChallenge,
             isOpen,
-            closeModal() {
-                isOpen.value = false
-            },
-            openModal() {
-                isOpen.value = true
-            },
-            
+            closeModal,
+            openModal,
+            setChallenge, setChallengePoint, addChallenge
         }
     },
 }

@@ -16,16 +16,18 @@ export const useHunt = defineStore('hunt', {
     
     return {
       wizard: {},
-      currentHunt: {}
+      currentHunt: {},
+      challenges: {}
     }
   },
   getters: {
+    currentHuntId (state) {
+      return state.currentHunt.hunt.race_id;
+    },
     getCurrent (state) {
       return state.currentHunt;
     },
-    getCurrentId (state) {
-      return state.currentHunt.race_id;
-    },
+    
     getLatestWizard(state) {
       return state.wizard;
     },
@@ -37,6 +39,25 @@ export const useHunt = defineStore('hunt', {
     }
   },
   actions: {
+    getCurrentId () {
+      return this.currentHunt.hunt.race_id;
+    },
+    getChallenges (key) {
+      if (!this.challenges[key]) return [];
+      return this.challenges[key].children;
+    },
+
+    async initChallenges () {
+      try {
+        const { data } = await $ax.get(`my_hunt/challenges`);
+        if (data.data && data.status == 'success') {
+          this.challenges = data.data;
+        }
+      } catch (e) {
+        console.log(e)
+      }
+    },
+
     async initHunt (id) {
       console.log('initHunt', id)
       if (!id) return;
@@ -59,6 +80,7 @@ export const useHunt = defineStore('hunt', {
       } catch (e) {
         console.log(e)
       }
+      await this.initChallenges();
     },
     async syncWizard() {
       var post = this.wizard;
