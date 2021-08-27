@@ -20,13 +20,18 @@ const $ax = axios.create(conf);
 $ax.interceptors.response.use(function (response) {
   // Any status code that lie within the range of 2xx cause this function to trigger
   // Do something with response data
-
+  
   if(response.data && response.data.status === 'error') {
     if (response.data?.token_issue === true) {
+      
       //re login is required
-      const router = useRouter();
       a.doLogout();
-      router.push('/login');
+      if (!import.meta.env.SSR) {
+      
+      }
+      if (location) {
+        location.href = '/';
+      }
     }
   }
 
@@ -41,6 +46,10 @@ $ax.interceptors.response.use(function (response) {
 function doFetch(url, configs) {
   if (!configs) configs = {method: 'GET'};
   return useAxios(url, configs, $ax)
+}
+
+function useAssets () {
+  //const svgs = import.meta.globEager('/src/assets/*.svg');
 }
 
 export { doFetch, $ax }
