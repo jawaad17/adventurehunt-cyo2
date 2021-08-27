@@ -68,7 +68,12 @@
                         </transition>
                     </Popover>
                     
-                    <textarea @change="cyoMapStore.setRouteData(cyoMapStore.currentRoute.id, 'clue', $event.target.value)"></textarea>
+                    <textarea 
+                      @change="cyoMapStore.setRouteData(cyoMapStore.currentRoute.id, 'clue', $event.target.value)"
+                      v-model="cyoMapStore.currentRoute.clue"
+                      >
+                      
+                    </textarea>
 
                     
                 </div>
@@ -267,6 +272,7 @@ export default {
     setup() {
         const hunt = useHunt();
         const cyoMapStore = useCyoMapStore();
+        let clue = ref('');
         let isOpen = ref(false);
         const challenges = hunt.$state.challenges;
         let pickedChallenge = ref();
