@@ -5,6 +5,7 @@ import { waitFor } from '@/hooks/helpers'
 import { useDebounceFn } from '@vueuse/core'
 import mitt from 'mitt'
 import { nanoid } from 'nanoid'
+import { useHunt } from '@/stores/hunt';
 
 let mainMap = null;
 
@@ -72,9 +73,22 @@ class MapCreate {
       disableDefaultUI: props.disableUI || false,
       //center: center
     });
-
+    
+    this.huntStore = useHunt();
+    this.currentHunt = this.huntStore.$state.currentHunt;
+    const zip = this.currentHunt.hunt.cyo_location;
+    
     this.map = mainMap;
-    var center = await this.getCenterViaBrowser();
+    var center;
+    if (zip) {
+      try {
+        center = await this.getCenterViaZip(zip);
+      } catch (e) {
+        console.log('zip location not available', e)
+      }
+    }
+
+    if (!center) center = await this.getCenterViaBrowser();
     this.map.setCenter(center);
     this.initMapEvent();
 
@@ -108,7 +122,7 @@ class MapCreate {
         const bounds = new this.gmap.LatLngBounds();
         const loc = places[0].geometry.location;
         const pos = {lat: loc.lat(), lng: loc.lng()};
-        this.addStopMarker(pos);
+        this.addStopMarker(pos, true);
         this.searchEl.value = '';
         /*
         places.forEach((place) => {
@@ -131,6 +145,47 @@ class MapCreate {
 
   }
 
+  async getCenterViaZip(zip) {
+    //console.log({'xxxxxxx': zip})
+    var this_ = this;
+    return new Promise((ok, err) => {
+      try {
+        var geocoder = new this.gmap.Geocoder();
+        geocoder.geocode({
+          componentRestrictions: { 
+            country: 'US', 
+            postalCode: zip
+          } 
+        }, function(results, status) {
+          console.log({'xxxxresultsxxx': results})
+          if (results == null) return err( new Error('no location found from the given zipcode.'));
+          if (status == this_.gmap.GeocoderStatus.OK) {
+            if (results[0]) {
+              console.log('zip is', results[0]);
+              //address = results[0].formatted_address;
+              //marker.address = address;
+              //this_.store.$state.routes[marker.id].address = address;
+              var loc = results[0].geometry.location;
+              const center = {
+                lat: loc.lat(),
+                lng: loc.lng()
+              };
+              ok(center)
+            } else {
+              err( new Error('no location found from the given zipcode.'))
+            }
+          }
+        });
+      
+      } catch (e) {
+        err(e)
+        console.log(e);
+      }
+      
+    });
+    
+  }
+
   async getCenterViaBrowser() {
     return new Promise((ok, err) => {
       try {
@@ -143,7 +198,8 @@ class MapCreate {
         });
       
       } catch (e) {
-        err(e);
+        console.log(e);
+        err(e)
       }
       
     });
@@ -179,8 +235,8 @@ class MapCreate {
     };
     var marker = new this.gmap.Marker(stop);
     this.store.$state.routes[id] = {id, ctr, location: pos, address: '', clue: null, challenges: []};
-    this.setAddress(marker);
     this.setCurrent(marker);
+    this.setAddress(marker);
     this.stopmarkers.push(marker);
     this.stoplines.push(pos);
     this.addStopMarkerListener(marker);
@@ -197,7 +253,8 @@ class MapCreate {
   }
   
   setMapBounds() {
-    if (this.stopmarkers.length < 1) return;
+    console.log('setMapBounds', this.stopmarkers)
+    if (this.stopmarkers.length < 3) return;
     var p, loc;
     const bounds = new this.gmap.LatLngBounds()
     for (var i = 0; i < this.stopmarkers.length; i++) {
@@ -244,11 +301,12 @@ class MapCreate {
 
   stopMarkerClick (ev, marker) {
     this.setCurrent(marker);
+    console.log('stopMarkerClick', marker, $cyoMapLib.store.$state)
     var content = `
       <div class="stop-marker-box" data-index="${marker.index}">
         <b>Stop ${marker.ctr}</b><br>
         <p>${marker.address}</p>
-        <p><a href="javascript:;" onclick="$cyoMapLib.removeStopMarker(${marker.index})" class="del">x</a></p>
+        <p class="bottom-action"><a href="javascript:;" onclick="$cyoMapLib.removeStopMarker(${marker.index})" class="del">[remove]</a></p>
       </div>
       `;
 
@@ -342,11 +400,13 @@ class MapCreate {
   }
 
   setCurrent (marker) {
-    console.log('this.setCurrent', marker.id);
-    const store = useCyoMapStore();
-    store.$state.current = marker.id;
+    console.log('this.setCurrent', marker.id, this.store.$state);
+    //const store = useCyoMapStore();
+    this.store.$state.current = marker.id;
 
-    store.$state.focusedRoute = store.$state.routes[marker.id];
+    this.store.$state.focusedRoute = this.store.$state.routes[marker.id];
+
+    this.store.$state.currentRoute = this.store.$state.routes[marker.id];
   }
 
   
@@ -420,6 +480,7 @@ class MapCreate {
   }
 
   async getSuggestions(pos, dist) {
+    console.log('getSuggestion', pos);
     if (!dist) dist = 30;
     const {lat, lng} = pos;
     var url = `my_hunt/nearby?lat=${lat}&lng=${lng}&distance=${dist}`;
@@ -443,10 +504,10 @@ class MapCreate {
       lng: lng()
     };
     const dist = getMapViewableRadius(this.map);
-    console.log('map center is ', pos, dist);
+    console.log('map center is ', pos, dist, this.suggestmarkers);
     
 
-    if (!this.suggestmarkers.length < 1) {
+    if (this.suggestmarkers.length < 1) {
       var data = await this.getSuggestions(pos, dist);
       console.log('sssss', data)
       if (data.data && data.status == 'success') {
@@ -454,7 +515,7 @@ class MapCreate {
       }
       
     } else {
-      this.hideSuggestions()
+      this.resetSuggestionMarkers()
       
     }
     
@@ -465,7 +526,7 @@ class MapCreate {
     
     console.log('ssss', data)
   
-    const suggs = []; var m, marker = getIcon('shield');
+    const suggs = []; var m, marker = getIcon('flag');
     var i = 0;
     data.forEach((s) => {
       var pos = {lat: parseFloat(s.lat), lng: parseFloat(s.lng)};
@@ -490,7 +551,7 @@ class MapCreate {
   }
   
   resetSuggestionMarkers () {
-    const mapStore = useMap();
+    //const mapStore = useMap();
     if (this.suggestmarkers.length > 0) {
       console.log('resetting')
       
@@ -511,6 +572,7 @@ function $$(r) {
 }
 
 const MarkerIcons = {
+  'flag': 'M34.7,73.3V48.4l34.6-10.1c0.7-0.2,1.2-0.8,1.2-1.5s-0.4-1.4-1-1.7L33.7,20.5c-0.5-0.2-1.1-0.2-1.6,0.2   c-0.5,0.3-0.7,0.8-0.7,1.4v51.2H34.7z',
 	'pinmap': 'M0-48c-9.8 0-17.7 7.8-17.7 17.4 0 15.5 17.7 30.6 17.7 30.6s17.7-15.4 17.7-30.6c0-9.6-7.9-17.4-17.7-17.4z',
 	'pinsquare': 'M22-48h-44v43h16l6 5 6-5h16z',
 	'shield': 'M18.8-31.8c.3-3.4 1.3-6.6 3.2-9.5l-7-6.7c-2.2 1.8-4.8 2.8-7.6 3-2.6.2-5.1-.2-7.5-1.4-2.4 1.1-4.9 1.6-7.5 1.4-2.7-.2-5.1-1.1-7.3-2.7l-7.1 6.7c1.7 2.9 2.7 6 2.9 9.2.1 1.5-.3 3.5-1.3 6.1-.5 1.5-.9 2.7-1.2 3.8-.2 1-.4 1.9-.5 2.5 0 2.8.8 5.3 2.5 7.5 1.3 1.6 3.5 3.4 6.5 5.4 3.3 1.6 5.8 2.6 7.6 3.1.5.2 1 .4 1.5.7l1.5.6c1.2.7 2 1.4 2.4 2.1.5-.8 1.3-1.5 2.4-2.1.7-.3 1.3-.5 1.9-.8.5-.2.9-.4 1.1-.5.4-.1.9-.3 1.5-.6.6-.2 1.3-.5 2.2-.8 1.7-.6 3-1.1 3.8-1.6 2.9-2 5.1-3.8 6.4-5.3 1.7-2.2 2.6-4.8 2.5-7.6-.1-1.3-.7-3.3-1.7-6.1-.9-2.8-1.3-4.9-1.2-6.4z',
