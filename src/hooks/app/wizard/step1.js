@@ -46,7 +46,7 @@ export default {
 
     var ok = true; //for now
     huntStore.wsave_info(post);
-    //ok = await huntStore.syncWizard();
+    ok = await huntStore.syncWizard();
     console.log('step1 logic', post, huntStore.$state)
 
     return ok;

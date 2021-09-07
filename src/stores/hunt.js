@@ -90,7 +90,7 @@ export const useHunt = defineStore('hunt', {
       console.log('syncWiz', post)
       
       try {
-        $ax.post('my_hunt/wsave', post)
+        $ax.post('my_hunt/sync', post)
         return true;
       } catch (error) {
         console.error(e);

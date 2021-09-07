@@ -12,7 +12,7 @@
             <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapStore.$state.focusedRoute">
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Select Stop {{cyoMapStore.currentRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Select Stop {{cyoMapStore.$state.focusedRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -37,16 +37,16 @@
                     
 
                     <div class="flex py-5">
-                        <div class="loc-number">{{cyoMapStore.currentRoute.ctr}}</div>
+                        <div class="loc-number">{{cyoMapStore.$state.focusedRoute.ctr}}</div>
                         <div>
-                            <p class="text-sm">{{cyoMapStore.currentRoute.address}}</p>
+                            <p class="text-sm">{{cyoMapStore.$state.focusedRoute.address}}</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Clue to Stop {{cyoMapStore.currentRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Clue to Stop {{cyoMapStore.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -69,8 +69,8 @@
                     </Popover>
                     
                     <textarea 
-                      @change="cyoMapStore.setRouteData(cyoMapStore.currentRoute.id, 'clue', $event.target.value)"
-                      v-model="cyoMapStore.currentRoute.clue"
+                      @change="cyoMapStore.setRouteData(cyoMapStore.$state.focusedRoute.id, 'clue', $event.target.value)"
+                      v-model="cyoMapStore.$state.focusedRoute.clue"
                       >
                       
                     </textarea>
@@ -80,7 +80,7 @@
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Challenges to Stop  {{cyoMapStore.currentRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Challenges to Stop  {{cyoMapStore.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -102,7 +102,7 @@
                         </transition>
                     </Popover>
                     <div class="mt-5">
-                      <div v-for="chl in cyoMapStore.currentRoute.challenges" :key="chl.id" class="flex">
+                      <div v-for="chl in cyoMapStore.$state.focusedRoute.challenges" :key="chl.id" class="flex">
                         <p class="text-brand-red font-bold mr-5 flex-shrink-0 text-lg">1</p>
                           <div><p class="text-lg font-medium">{{chl.challenge}}</p><p>
                           <span class="text-medium-gray text-sm">{{chl.points}} points</span></p></div>
@@ -212,7 +212,7 @@
                     <button
                     type="button"
                     class="btn btn-primary"
-                    @click="addChallenge(cyoMapStore.currentRoute.id)"
+                    @click="addChallenge(cyoMapStore.$state.focusedRoute.id)"
                     >
                     Add Challenge
                     </button>
@@ -227,7 +227,7 @@
 </template>
 
 <script>
-import { useMap, pubsub, mapLogic } from '@/hooks/app/wizard/step2';
+//import { useMap, pubsub, mapLogic } from '@/hooks/app/wizard/step2';
 import GMap from '@/components/GMap.vue';
 import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
 import { useHunt } from '@/stores/hunt';
