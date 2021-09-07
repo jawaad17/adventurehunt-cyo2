@@ -63,7 +63,7 @@
                                     <RadioGroup v-model="challengeVerification">
                                         <RadioGroupLabel>Challenge Verification</RadioGroupLabel>
                                         <div class="mt-5">
-                                            <RadioGroupOption v-slot="{ checked }" value="honor" name="huntHonor" class="cursor-pointer">
+                                            <RadioGroupOption v-slot="{ checked }"  value="honor" name="huntHonor" class="cursor-pointer">
                                                 <div class="flex mb-3">
                                                     <div class="mr-5 pt-1">
                                                         <svg v-if="checked" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
@@ -179,12 +179,14 @@ export default {
     const challengeVerification = ref('honor');
 
     const huntData = hunt.$state.currentHunt.hunt;
-    
+    if (huntData) {
+        challengeVerification.value = huntData.cyo_vtype;
+    }
     const { handleSubmit, errors } = useForm({
       initialValues: logic.initVal(),
     });
 
-
+    console.log('huntData', huntData)
 
     const onSubmit = handleSubmit(async (data) => {
       const id = hunt.getCurrentId();
