@@ -8,7 +8,7 @@
       style="display:none"
     />
     <div id="map-suggest" style="background: #ccc; padding:">
-      <input type="checkbox" @change="mapLogic.toggleSuggestions()"> show suggestions
+      <input type="checkbox" @change="cyoMapLib.toggleSuggestions()"> show suggestions
     </div>
 
   <div class="map" ref="mapDivRef"></div>
@@ -17,7 +17,7 @@
 
 <script>
 import { ref, onBeforeMount, onMounted, onUnmounted, watch } from "vue";
-import { useMap, mapLogic } from '@/hooks/app/wizard/step2';
+import logic from '@/hooks/app/wizard/step2';
 import { cyoMapLib } from '@/hooks/app/map';
 
 export default {
@@ -30,8 +30,7 @@ export default {
   },
   setup(props) {
     // the google map object
-    const mapStore = useMap();
-    const map = mapStore.$state.map;
+    
 
     // the map element in the templste
     const mapDivRef = ref(null);
@@ -82,7 +81,8 @@ export default {
 
 
     return {
-      mapDivRef, mapLogic
+      cyoMapLib,
+      mapDivRef, //mapLogic
     };
   }
 };

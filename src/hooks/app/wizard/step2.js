@@ -7,6 +7,11 @@ import mitt from 'mitt'
 
 export const pubsub = mitt();
 
+export default {
+  
+}
+
+/*
 export const useMap = defineStore('map', {
   // other options...
   state() {
@@ -260,10 +265,10 @@ export const mapLogic = {
         //mapStore.$state.markers = [];
         mapStore.$state.stops.forEach((stop) => {
           console.log('>>> inside loadMarkers', i)
-          /*m = {...{}, ...stop.meta};
-          MyMarkers[i] = this.addMarker(m);
-          i++
-          */
+          //m = {...{}, ...stop.meta};
+          //MyMarkers[i] = this.addMarker(m);
+          //i++
+          
 
           if (stop.marker) {
             stop.marker.setMap(mapStore.$state.map)
@@ -440,3 +445,4 @@ export const mapLogic = {
       
     
 }
+*/
