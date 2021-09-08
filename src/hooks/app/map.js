@@ -6,6 +6,7 @@ import { useDebounceFn } from '@vueuse/core'
 import mitt from 'mitt'
 import { nanoid } from 'nanoid'
 import { useHunt } from '@/stores/hunt';
+import { watch } from 'vue';
 
 let mainMap = null;
 
@@ -14,7 +15,8 @@ export const useCyoMapStore = defineStore('cyomapstore', {
     return {
       routes: {},
       current: null,
-      focusedRoute: null
+      focusedRoute: null,
+      setupStopsOk: false
     }
   },
   getters: {
@@ -42,6 +44,44 @@ export const useCyoMapStore = defineStore('cyomapstore', {
         if (!this.routes[routeId][key]) this.routes[routeId][key] = [];
         this.routes[routeId][key].push(val);
       }
+    },
+    reviewRoutes () {
+      const l = Object.keys(this.routes).length;
+      var r, ok, id;
+      if (l < 3) {
+        this.setupStopsOk = false;
+        return false;
+      }
+
+      console.log('>>reviewRoutes', l)
+      for (id in this.routes) {
+        r = this.routes[id];
+        ok = this.checkRouteIfOk(r);
+        if (!ok) {
+          console.log('checkRouteIfOk', r)
+          this.setupStopsOk = false;
+          return false;
+          break;
+        }
+      }
+      console.log('>>reviewRoutes<<', l)
+      this.setupStopsOk = true;
+      return true;
+    },
+
+    checkRouteIfOk (r) {
+      console.log('ddd', r)
+      var notOk = 0;
+      if (!r.clue || r.clue == '') notOk++;
+      if (r.nochallenge && r.nochallenge == true) {
+
+      } else {
+        if (r.challenges.length < 1) notOk++;
+      }
+      if (!r.address || r.address == '') notOk++;
+      
+      return (notOk > 0) ? false : true;
+      
     }
   }
 });
@@ -76,7 +116,8 @@ class MapCreate {
     
     this.huntStore = useHunt();
     this.currentHunt = this.huntStore.$state.currentHunt;
-    const zip = this.currentHunt.hunt.cyo_location;
+console.log('>>', this.huntStore.$state)
+    const zip = this.currentHunt.hunt?.cyo_location;
     
     this.map = mainMap;
     var center;
@@ -96,6 +137,18 @@ class MapCreate {
     this.searchBox = new this.gmap.places.SearchBox(input);
     this.searchEl = input;
     this.initSearchBoxEvents();
+    this.initRouteWatcher()
+  }
+
+  initRouteWatcher () {
+    //use this to set this.store.$state.setupStopsOk 
+    var self = this;
+    watch(this.store.$state.routes, useDebounceFn((curr, old) => {
+      var rGood = self.store.reviewRoutes();
+      self.store.$state.setupStopsOk = rGood;
+      
+      console.log('watch', rGood, self.store.$state.setupStopsOk, self.store.$state.routes)
+    }, 500))
   }
 
   initSearchBoxEvents () {

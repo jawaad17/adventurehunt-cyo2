@@ -21,7 +21,7 @@ function transformHuntData (h) {
 export default {
   initVal () {
     const huntStore = useHunt();
-    var fld, k, $h = transformHuntData(huntStore.$state.currentHunt.hunt);
+    var fld, k, $h = transformHuntData(huntStore.$state.currentHunt?.hunt);
     var init = {};
     
     console.log(JSON.stringify($h))

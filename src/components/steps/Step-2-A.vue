@@ -78,7 +78,7 @@
                     
                 </div>
 
-                <div class="form-group mb-5">
+                <div class="form-group mb-5 " :class="{'hidden': cyoMapStore.$state.focusedRoute?.nochallenge}">
                     <Popover class="relative info">
                         <h3>Add Challenges to Stop  {{cyoMapStore.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
@@ -111,11 +111,20 @@
                     </div>
                     <div class="mt-5"><button type="button" @click="openModal" class="btn-link">+ Add Challenge</button></div>
                 </div>
+                <div class="py-3 mt-auto text-center">
+                    <button type="button" 
+                    
+                        @click="cyoMapStore.setRouteData(cyoMapStore.$state.focusedRoute.id, 'nochallenge', !cyoMapStore.$state.focusedRoute?.nochallenge)" class="btn-transparent text-sm">Challenges not required for this stop</button>
+                </div>
+
+                <div class="py-3 mt-auto text-center" :class="{'hidden': !cyoMapStore.$state.setupStopsOk}">
+                    <hr class="py-3" />
+                    <button type="button" 
+                     class="btn btn-primary text-sm">Setup Hunt Route <i class="fas fa-arrow-right ml-5"></i></button>
+                </div>
             </form>
 
-            <div class="py-3 mt-auto text-center">
-                <button type="button" class="btn-transparent text-sm">Challenges not required for this stop</button>
-            </div>
+            
         </div>
         <div class="lg:w-2/3 2xl:w-3/4 flex flex-col" style="float:right; border: 1px solid green;">
             <p>
@@ -178,10 +187,12 @@
                 <div class="challenge-categories flex flex-wrap items-center justify-center gap-4 mb-10">
                     
                     <a href="javascript:;" @click="pickedChallenge = name"
-                        v-for="( value, name ) in challenges" :key="name"
+                        v-for="( value, name ) in hunt.$state.challenges" :key="name"
                         class="flex items-center border border-light-gray px-5 py-3 rounded">
                         <div class="mr-5"><img :src="getSrc(value.icon)" alt=""></div>
-                        <p class="text-dark-gray text-lg font-semibold tracking-tighter">{{value.name}}</p>
+                        <p class=" text-lg font-semibold tracking-tighter"
+                            :class="{'text-brand-red': (pickedChallenge == name), 'text-dark-gray': (pickedChallenge != name)}"
+                            >{{value.name}}</p>
                     </a>
 
                    
@@ -281,6 +292,7 @@ export default {
           isOpen.value = false
         };
         const openModal = () => {
+            console.log('cha', hunt.$state)
           isOpen.value = true
         };
         
