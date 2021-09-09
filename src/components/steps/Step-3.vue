@@ -1,10 +1,6 @@
 <template>
 <client-only>
-	<header class="bg-white">
-        <div class="w-11/12 mx-auto py-2">
-            <img alt="Vue logo" src="@/assets/logo.png" width="80" />
-        </div>
-    </header>
+	<HeaderLogo />
 
     <div class="w-10/12 mx-auto py-8">
         <div class="flex flex-col lg:flex-row">
@@ -67,10 +63,12 @@ import SideBar from '@/components/steps/SideBar.vue';
 import { useHunt } from '@/stores/hunt';
 import { VueDraggableNext } from 'vue-draggable-next'
 import { useRouter } from 'vue-router';
+import HeaderLogo from '@/components/steps/HeaderLogo.vue';
 export default {
     name: "Step-3",
     components: {
         draggable: VueDraggableNext,
+        HeaderLogo,
         SideBar,
         Popover, 
         PopoverButton,

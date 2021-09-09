@@ -1,10 +1,6 @@
 <template>
 <client-only>
-	<header class="bg-white">
-        <div class="w-11/12 mx-auto py-2">
-            <img alt="Vue logo" src="@/assets/logo.png" width="80" />
-        </div>
-    </header>
+    <HeaderLogo />
 
     <div class="w-10/12 mx-auto py-8">
         <div class="flex flex-col lg:flex-row">
@@ -195,10 +191,12 @@
 import { ref } from 'vue'
 import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption, } from '@headlessui/vue'
 import { Field, useForm } from 'vee-validate'
+import HeaderLogo from '@/components/steps/HeaderLogo.vue';
 
 export default {
-    name: "Step-1",
-    components: { 
+    name: "Step-5",
+    components: {
+        HeaderLogo,
         Popover, 
         PopoverButton,
         PopoverPanel, 

@@ -1,10 +1,6 @@
 <template>
 <client-only>
-	<header class="bg-white">
-        <div class="w-11/12 mx-auto py-2">
-            <img alt="Vue logo" src="@/assets/logo.png" width="80" />
-        </div>
-    </header>
+    <HeaderLogo />
 
     <form @submit="onSubmit">
     <div class="w-10/12 mx-auto py-8">
@@ -154,6 +150,7 @@ import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, Radi
 import { Field, useForm } from 'vee-validate'
 import { useHunt } from '@/stores/hunt';
 import SideBar from '@/components/steps/SideBar.vue';
+import HeaderLogo from '@/components/steps/HeaderLogo.vue';
 import logic from '@/hooks/app/wizard/step1';
 import { useRouter } from 'vue-router';
 
@@ -161,6 +158,7 @@ import { useRouter } from 'vue-router';
 export default {
 
   components: {
+    HeaderLogo,
     SideBar,
     Popover, 
     PopoverButton,
