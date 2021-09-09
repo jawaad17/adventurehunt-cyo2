@@ -189,7 +189,10 @@
                     <a href="javascript:;" @click="pickedChallenge = name"
                         v-for="( value, name ) in hunt.$state.challenges" :key="name"
                         class="flex items-center border border-light-gray px-5 py-3 rounded">
-                        <div class="mr-5"><img :src="getSrc(value.icon)" alt=""></div>
+                        <div class="mr-5">
+                            <img :src="getSrc(value.icon)" alt="" class="hidden">
+                            <img :src="`/images/${value.icon}`" alt="">
+                            </div>
                         <p class=" text-lg font-semibold tracking-tighter"
                             :class="{'text-brand-red': (pickedChallenge == name), 'text-dark-gray': (pickedChallenge != name)}"
                             >{{value.name}}</p>
