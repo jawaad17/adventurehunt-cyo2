@@ -4,6 +4,9 @@
     <Welcome :id="id" v-if="step == ''" />
     <Step1 v-if="step == '1'" />
     <Step2A v-if="step == '2' && subStep == 'a' " />
+    <Step3 v-if="step == '3'" />
+    <Step4 v-if="step == '4'" />
+    <Step5 v-if="step == '5'" />
   </client-only>
 
 
@@ -15,10 +18,13 @@
   import Welcome from '@/components/steps/Welcome.vue';
   import Step1 from '@/components/steps/Step-1.vue';
   import Step2A from '@/components/steps/Step-2-A.vue';
+  import Step3 from '@/components/steps/Step-3.vue';
+  import Step4 from '@/components/steps/Step-4.vue';
+  import Step5 from '@/components/steps/Step-5.vue';
 
   export default {
     components: {
-      Welcome, Step1, Step2A
+      Welcome, Step1, Step2A, Step3, Step4, Step5
     },
     async setup() {
       const hunt = useHunt();
