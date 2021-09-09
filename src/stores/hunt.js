@@ -91,7 +91,8 @@ export const useHunt = defineStore('hunt', {
 
           if (this.currentHunt.hunt?.wizard) {
             this._initwizard = this.currentHunt.hunt?.wizard;
-            if (this.wizard.stops.length < 1 && this._initwizard.stops.length > 0) {
+            if (this.wizard.stops.length < 1 && 
+              this._initwizard.stops && this._initwizard.stops.length > 0) {
               this.wizard.stops = this._initwizard.stops;
             }
           }
