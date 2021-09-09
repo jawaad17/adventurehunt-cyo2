@@ -99,7 +99,7 @@ class MapCreate {
   }
 
   async initMap (mapEl, props, gmap) {
-    this.gmap = gmap;
+     this.gmap = gmap;
     this.gev = gmap.event;
     this.directionTravelMode = this.gmap.TravelMode.DRIVING; //DRIVING
     this.stopPolyline = new gmap.Polyline({strokeColor: this.stoplineColor });
@@ -138,16 +138,44 @@ console.log('>>', this.huntStore.$state)
     this.searchEl = input;
     this.initSearchBoxEvents();
     this.initRouteWatcher()
+
+    this.initExistingRoutes()
+  }
+
+  initExistingRoutes () {
+    var pos;
+    const exist = this.huntStore.currentHunt.hunt?.wizard;
+    const { stops } = exist;
+    if (stops && stops.length > 0) {
+      console.log('~> init existing routes from api')
+      
+      stops.forEach((route) => {
+        pos = route.position;
+        console.log('~> init sync route', route)
+        this.addStopMarker(pos, route);
+      })
+      this.initialRouteSyncing = new Date().getTime();
+    }
   }
 
   initRouteWatcher () {
     //use this to set this.store.$state.setupStopsOk 
     var self = this;
     watch(this.store.$state.routes, useDebounceFn((curr, old) => {
-      var rGood = self.store.reviewRoutes();
-      self.store.$state.setupStopsOk = rGood;
-      
-      console.log('watch', rGood, self.store.$state.setupStopsOk, self.store.$state.routes)
+      var now = new Date().getTime();
+      var diff = (now - self.initialRouteSyncing) / 1000;
+      const sync = (diff > 10) ? true : false;
+
+      if (sync) {
+        var rGood = self.store.reviewRoutes();
+        self.store.$state.setupStopsOk = rGood;
+        this.huntStore.wsave_stopsKv(this.store.$state.routes);
+        this.huntStore.syncWizard();
+        console.log('watch', rGood, self.store.$state.setupStopsOk, self.store.$state.routes)
+      } else {
+        console.log('~> Could be initial route sync, will not watch')
+      }
+
     }, 500))
   }
 
@@ -271,7 +299,7 @@ console.log('>>', this.huntStore.$state)
     this.addStopMarker(pos);
   }
 
-  addStopMarker(pos) {
+  addStopMarker(pos, routeData) {
     const ctr = this.stopmarkers.length + 1;
     const id = 'm:' + nanoid(8);
     var stop = {
@@ -286,8 +314,18 @@ console.log('>>', this.huntStore.$state)
       address: '',
       meta: {},
     };
+    var route = {id, ctr, location: pos, address: '', clue: null, challenges: [], nochallenge: null};
+    if (routeData != undefined) {
+      var r = {};
+      if (routeData.clue) r.clue = routeData.clue;
+      if (routeData.challenges) r.challenges = routeData.challenges;
+      if (routeData.nochallenge) r.nochallenge = routeData.nochallenge;
+
+      route = {...route, ...r};
+    }
+
     var marker = new this.gmap.Marker(stop);
-    this.store.$state.routes[id] = {id, ctr, location: pos, address: '', clue: null, challenges: []};
+    this.store.$state.routes[id] = route;
     this.setCurrent(marker);
     this.setAddress(marker);
     this.stopmarkers.push(marker);
