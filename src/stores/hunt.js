@@ -7,7 +7,8 @@ const baseWizard = {
   stops: [],
   teams: {},
   players: {},
-  final: false
+  final: false,
+  _sync: {}
 };
 
 export const useHunt = defineStore('hunt', {
@@ -15,7 +16,16 @@ export const useHunt = defineStore('hunt', {
     
     
     return {
-      wizard: {},
+      wizard: {
+        race_id: null,
+        stops: [],
+        teams: {},
+        players: {},
+        final: false,
+        info: {},
+        _sync: {}
+      },
+      _initwizard: null,
       currentHunt: {},
       challenges: {}
     }
@@ -52,6 +62,7 @@ export const useHunt = defineStore('hunt', {
         const { data } = await $ax.get(`my_hunt/challenges`);
         if (data.data && data.status == 'success') {
           this.challenges = data.data;
+          console.log('=== challenges set', this.challenges)
         }
       } catch (e) {
         console.log(e)
@@ -59,7 +70,7 @@ export const useHunt = defineStore('hunt', {
     },
 
     async initHunt (id) {
-      console.log('initHunt', id)
+      console.log('=========== initHunt', id)
       if (!id) return;
       
       const url = `my_hunt/view?race_id=${id}`;
@@ -71,10 +82,19 @@ export const useHunt = defineStore('hunt', {
           if (!data.data.hunt.wizard) {
             baseWizard.race_id = id;
             data.data.hunt.wizard = { ...baseWizard };
+            
           } else if (data.data.hunt.wizard.final) {
             data.data.hunt.wizard.final = false;
           }
           this.currentHunt = { ...data.data };
+          this.wizard.race_id = id;
+
+          if (this.currentHunt.hunt?.wizard) {
+            this._initwizard = this.currentHunt.hunt?.wizard;
+            if (this.wizard.stops.length < 1 && this._initwizard.stops.length > 0) {
+              this.wizard.stops = this._initwizard.stops;
+            }
+          }
           console.log('wwww', this.currentHunt)
         }
       } catch (e) {
@@ -82,13 +102,35 @@ export const useHunt = defineStore('hunt', {
       }
       await this.initChallenges();
     },
+
     async syncWizard() {
       var post = this.wizard;
-      if(post.race_id === undefined) {
-        post.race_id = this.state.currentHunt.hunt.race_id;
+      if(!post.race_id) {
+        post.race_id = this.getCurrentId();
       }
-      console.log('syncWiz', post)
+      console.log('~> syncing wizard to api', post.race_id, post)
       
+      if (!post.race_id) {
+        alert('HuntId needed here.')
+      }
+      try {
+        $ax.post('my_hunt/sync', post)
+        return true;
+      } catch (error) {
+        console.error(e);
+      }
+      return false;
+    },
+
+    async syncWizardPicked(obj) {
+      var post = {}
+      post.race_id = this.getCurrentId();
+      post = {...obj, ...post}
+      console.log('~> syncing wizard to api', post.race_id, post)
+      
+      if (!post.race_id) {
+        alert('HuntId needed here.')
+      }
       try {
         $ax.post('my_hunt/sync', post)
         return true;
@@ -104,10 +146,15 @@ export const useHunt = defineStore('hunt', {
       }
       this.wizard.info = obj;
     },
-    wsave_stops(obj) {
-     
-      this.wizard.stops = obj;
+    wsave_stopsKv(obj) {
+     console.log(' sync routes', obj)
+      this.wizard.stops = this.makeStops(obj);
+      this.wsave_debug('wsave_stops_kv', obj);
     },
+    wsave_stops(arr) {
+       this.wizard.stops = arr;
+       this.wsave_debug('wsave_stops_ar', arr);
+     },
     wsave_players(obj) {
      
       this.wizard.players = obj;
@@ -119,5 +166,38 @@ export const useHunt = defineStore('hunt', {
       this.wizard.freeplayers = obj.free;
       
     },
+    wsave_debug(key, obj) {
+      this.wizard._sync[key] = obj;
+    },
+    makeStops (obj) {
+      var k, stops = [];
+      for( k in obj) {
+        stops.push(this.makeStop(obj[k]))
+      }
+      return stops;
+    },
+    makeStop (stop) {
+      return {
+        "index": stop.ctr - 1,
+        "position": {
+            "lat": stop.location.lat,
+            "lng": stop.location.lng
+        },
+        "active": false,
+        "lat": stop.location.lat,
+        "lng": stop.location.lng,
+        "title": stop.clue,
+        "clue": stop.clue,
+        "address": stop.address,
+        "id": stop.id,
+        "nochallenge": stop.nochallenge || null,
+        "challenges": stop.challenges,
+        "todos": null,
+        "clue_image": null,
+        "clue_image_path": null,
+        "clue_image_name": null,
+        "clue_location": null
+      }
+    }
   }
 });
