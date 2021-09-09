@@ -119,7 +119,7 @@
 
                 <div class="py-3 mt-auto text-center" :class="{'hidden': !cyoMapStore.$state.setupStopsOk}">
                     <hr class="py-3" />
-                    <button type="button" 
+                    <button type="button" @click="goStep3"
                      class="btn btn-primary text-sm">Setup Hunt Route <i class="fas fa-arrow-right ml-5"></i></button>
                 </div>
             </form>
@@ -128,7 +128,7 @@
         </div>
         <div class="lg:w-2/3 2xl:w-3/4 flex flex-col" style="float:right; border: 1px solid green;">
             <p>
-              <a @click="mapLogic.setMapBounds()" class="btn btn-primary">show all markers</a>
+              <a @click="mapLogic.setMapBounds()" class="btn btn-primary hidden">show all markers</a>
             </p>
             
             <g-map
@@ -242,6 +242,7 @@
 import GMap from '@/components/GMap.vue';
 import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
 import { useHunt } from '@/stores/hunt';
+import { useRouter } from 'vue-router';
 
 import { ref } from 'vue'
 import {
@@ -281,6 +282,7 @@ export default {
     },
 
     setup() {
+        const router = useRouter();
         const hunt = useHunt();
         const cyoMapStore = useCyoMapStore();
         let clue = ref('');
@@ -319,8 +321,15 @@ export default {
           chl.value = {id: null, challenge: null, points: null};
           closeModal();
         }
+        function goStep3() {
+            if (!cyoMapStore.$state.setupStopsOk) return;
 
+            const id = hunt.getCurrentId();
+            const url = `/app/view/${id}/3`;
+            router.push(url);
+        }
         return {
+            goStep3,
             cyoMapLib, cyoMapStore, hunt, challenges, getSrc, pickedChallenge,
             isOpen,
             closeModal,
