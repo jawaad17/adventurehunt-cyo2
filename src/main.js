@@ -8,21 +8,28 @@ import { createHead } from '@vueuse/head'
 
 import {routes} from './router/routes';
 import { createMiddleware } from './router/middleware';
+import { createRouter } from './router';
+import { createApp } from 'vue';
+let init;
 
-/*
-const app = createApp(App)
-const pinia = createPinia()
-const router = createRouter(pinia)
+if (import.meta.env.VITE_STACK_MODE === 'spa') {
 
-app.use(pinia)
-app.use(router)
-app.mount('#app')
-*/
-
-export default viteSSR(
+  const app = createApp(App)
+  const pinia = createPinia()
+  const router = createRouter(pinia)
+  
+  app.use(pinia)
+  app.use(router)
+  const head = createHead()
+  app.use(head)
+  app.mount('#app')
+  app.component(ClientOnly.name, ClientOnly)
+} else {
+init = viteSSR(
   App,
   { routes },
   ({ app, router, isClient, url, initialState, initialRoute, request }) => {
+    console.log('where ', typeof createPinia)
     const head = createHead()
     app.use(head)
     const pinia = createPinia()
@@ -93,3 +100,7 @@ export default viteSSR(
     return { head }
   }
 )
+
+}
+
+export default init;
