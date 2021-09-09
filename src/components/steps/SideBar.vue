@@ -114,7 +114,7 @@ export default {
   setup() {
     const step = useRouteParams('step');
     const setActive = (s, step) => {
-      if (step.indexOf(s) > -1) return 'active';
+      if (step >= s) return 'active';
       return '';
     }
     return {
