@@ -162,13 +162,14 @@ console.log('>>', this.huntStore.$state)
     }
   }
 
-  initRouteWatcher () {
+  async initRouteWatcher () {
     //use this to set this.store.$state.setupStopsOk 
     var self = this;
+    await waitFor(60);
     watch(this.store.$state.routes, useDebounceFn((curr, old) => {
       var now = new Date().getTime();
       var diff = (now - self.initialRouteSyncing) / 1000;
-      const sync = (diff > 10) ? true : false;
+      const sync = true; //(diff > 10) ? true : false;
 
       if (sync) {
         var rGood = self.store.reviewRoutes();
