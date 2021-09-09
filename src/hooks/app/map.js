@@ -117,8 +117,12 @@ class MapCreate {
     this.huntStore = useHunt();
     this.currentHunt = this.huntStore.$state.currentHunt;
 console.log('>>', this.huntStore.$state)
-    const zip = this.currentHunt.hunt?.cyo_location;
+    var zip = this.currentHunt.hunt?.cyo_location;
     
+    if (this.huntStore.$state.wizard?.info) {
+      zip = this.huntStore.$state.wizard?.info?.cyo_location;
+    }
+
     this.map = mainMap;
     var center;
     if (zip) {
