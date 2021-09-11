@@ -8,7 +8,7 @@
       placeholder="Search Box"
       style="display:none"
     />
-    <div style="position: absolute; left: -100px;">
+    <div style="position: absolute; left: -1000px;">
         <div id="map-suggest" style="background: #f7f7f7; padding: 1em;">
           <span style="">Show all existing stops and clues</span>
           <label class="switch"><input type="checkbox" @change="cyoMapLib.toggleSuggestions()" />    <div></div>
