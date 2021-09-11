@@ -127,7 +127,7 @@ export const useHunt = defineStore('hunt', {
       var post = {}
       post.race_id = this.getCurrentId();
       post = {...obj, ...post}
-      console.log('~> syncing wizard to api', post.race_id, post)
+      console.log('~> syncing picked wizard to api', post.race_id, post)
       
       if (!post.race_id) {
         alert('HuntId needed here.')
@@ -178,15 +178,26 @@ export const useHunt = defineStore('hunt', {
       return stops;
     },
     makeStop (stop) {
+      var lat, lng;
+      if (typeof(stop.location.lat) == 'function') {
+        lat = stop.location.lat();
+      } else {
+        lat = stop.location.lat;
+      }
+      if (typeof(stop.location.lng) == 'function') {
+        lng = stop.location.lng();
+      } else {
+        lng = stop.location.lng;
+      }
       return {
         "index": stop.ctr - 1,
         "position": {
-            "lat": stop.location.lat,
-            "lng": stop.location.lng
+            "lat": lat,
+            "lng": lng
         },
         "active": false,
-        "lat": stop.location.lat,
-        "lng": stop.location.lng,
+        "lat": lat,
+        "lng": lng,
         "title": stop.clue,
         "clue": stop.clue,
         "address": stop.address,

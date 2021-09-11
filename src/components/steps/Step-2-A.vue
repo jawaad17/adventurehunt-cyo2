@@ -6,7 +6,7 @@
         </div>
     </header>
 
-    <div class="w-full wrapper">
+    <div class="w-full wrapper" id="mainContainer" ref="mainContainer" style="border: 1px solid red;">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
             <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapStore.$state.focusedRoute">
@@ -132,11 +132,11 @@
             </p>
             
             <g-map
-  :disableUI="false"
-  :zoom="12"
-  mapType="roadmap"
-  :center="{ lat: 38.8977859, lng: -77.0057621 }">
-</g-map>
+            :disableUI="false"
+            :zoom="12"
+            mapType="roadmap"
+            :center="{ lat: 38.8977859, lng: -77.0057621 }">
+            </g-map>
 
         </div>
     </div>
@@ -247,7 +247,8 @@ import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
 import { useHunt } from '@/stores/hunt';
 import { useRouter } from 'vue-router';
 
-import { ref } from 'vue'
+
+import { ref, onMounted, getCurrentInstance } from 'vue'
 import {
  
         Popover,
@@ -288,11 +289,22 @@ export default {
         const router = useRouter();
         const hunt = useHunt();
         const cyoMapStore = useCyoMapStore();
+        const mainContainer = ref(null);
         let clue = ref('');
         let isOpen = ref(false);
         const challenges = hunt.$state.challenges;
         let pickedChallenge = ref();
         let chl = ref({id: null, challenge: null, points: null});
+
+        onMounted(() => {
+            const cyoMapStore = useCyoMapStore();
+            //const el = document.querySelector('#mainContainer')
+            //cyoMapStore.$state._height = el.clientHeight
+            setTimeout(()=> {
+                console.log('mainContainer', mainContainer._value.clientHeight)
+                cyoMapStore.$state._height = mainContainer._value.clientHeight
+            }, 2000)
+        })
         const closeModal = () => {
           isOpen.value = false
         };
@@ -332,7 +344,7 @@ export default {
             router.push(url);
         }
         return {
-            goStep3,
+            goStep3, mainContainer,
             cyoMapLib, cyoMapStore, hunt, challenges, getSrc, pickedChallenge,
             isOpen,
             closeModal,

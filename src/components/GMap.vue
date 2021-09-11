@@ -1,5 +1,6 @@
 <template>
 <client-only>
+  <div class="map-section">
   <input
       id="pac-input"
       class="controls"
@@ -7,18 +8,26 @@
       placeholder="Search Box"
       style="display:none"
     />
-    <div id="map-suggest" style="background: #ccc; padding:">
-      <input type="checkbox" @change="cyoMapLib.toggleSuggestions()"> show suggestions
+    <div style="position: absolute; left: -100px;">
+        <div id="map-suggest" style="background: #f7f7f7; padding: 1em;">
+          <span style="">Show all existing stops and clues</span>
+          <label class="switch"><input type="checkbox" @change="cyoMapLib.toggleSuggestions()" />    <div></div>
+          </label>
+      
+        </div>
     </div>
+    
 
-  <div class="map" ref="mapDivRef"></div>
+  <div id="mapbox" class="map" ref="mapDivRef"></div>
+  </div>
+
 </client-only>
 </template>
 
 <script>
 import { ref, onBeforeMount, onMounted, onUnmounted, watch } from "vue";
 import logic from '@/hooks/app/wizard/step2';
-import { cyoMapLib } from '@/hooks/app/map';
+import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
 
 export default {
   name: "GMap",
@@ -45,6 +54,18 @@ export default {
     });
     // load in the google script
     onMounted(() => {
+      setTimeout(() => {
+        /*var el = document.getElementById('#mapbox');
+        el.style.height = '200px'
+        const cyomapstore = useCyoMapStore();
+        console.log('mapDivRef', mapDivRef._value)
+        if (cyomapstore.$state._height && mapDivRef._value) {
+          mapDivRef._value.clientHeight = cyomapstore.$state._height
+          alert(cyomapstore.$state._height)
+          console.log('mapDivRef', mapDivRef._value)
+        }
+        */
+      }, 3000)
       
       // key is is the .env file
       const key = import.meta.env.VITE_GOOGLEMAPS_KEY;
@@ -88,10 +109,93 @@ export default {
 };
 </script>
 
-<style lang="css" scoped>
+<style lang="css">
 .map {
   width: 100%;
   height: 400px;
   background-color: azure;
 }
+.map-info-box {
+  min-height: 100px;
+  padding-top: 10px;
+}
+.map-info-box .bottom-action {
+  margin-top: 10px;
+
+}
+.map-info-box p {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.map-info-box .btn.mini {
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
+}
+.map-info-box .btn.del {
+  font-size: 10px !important;
+  font-weight: normal !important;
+}
+.map-info-box p.bottom-action {
+  padding-top: 10px;
+}
+
+#map-suggest {
+  margin: 8px;
+  border-radius: 5px;
+
+}
+#map-suggest span {
+  top: -5px;
+  margin-right: 5px;
+  display: inline-block;
+  position: relative;
+  color:#B90000;
+  font-size: 10pt;
+}
+
+/** Switch
+ -------------------------------------*/
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+/**
+ * 1. Adjust this to size
+ */
+
+.switch {
+  display: inline-block;
+  font-size: 20px; /* 1 */
+  height: 1em;
+  width: 2em;
+  background: #c3c3c3;
+  border-radius: 1em;
+}
+
+.switch div {
+  height: 1em;
+  width: 1em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 0.1em 0.3em rgba(0,0,0,0.3);
+  -webkit-transition: all 300ms;
+     -moz-transition: all 300ms;
+          transition: all 300ms;
+}
+
+.switch input:checked + div {
+  -webkit-transform: translate3d(100%, 0, 0);
+     -moz-transform: translate3d(100%, 0, 0);
+          transform: translate3d(100%, 0, 0);
+  background: #B90000;
+}
+
 </style>

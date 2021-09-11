@@ -3,7 +3,6 @@ import { doFetch, $ax } from '@/hooks/utils';
 import { defineStore } from 'pinia'
 import { waitFor } from '@/hooks/helpers'
 import { useDebounceFn } from '@vueuse/core'
-import mitt from 'mitt'
 import { nanoid } from 'nanoid'
 import { useHunt } from '@/stores/hunt';
 import { watch } from 'vue';
@@ -106,11 +105,19 @@ class MapCreate {
     this.stopInfoWindow = new gmap.InfoWindow({
       content: '<p></p>',
     });
+    this.suggestInfoWindow = new gmap.InfoWindow({
+      content: '<p></p>',
+    });
 
     mainMap = new window.google.maps.Map(mapEl, {
       mapTypeId: props.mapType || "hybrid",
-      zoom: props.zoom || 12,
+      zoom: props.zoom || 12, 
       disableDefaultUI: props.disableUI || false,
+      mapTypeControl: true,
+      mapTypeControlOptions: {
+        style: google.maps.MapTypeControlStyle.HORIZONTAL_BAR,
+        position: google.maps.ControlPosition.TOP_CENTER,
+      },
       //center: center
     });
     
@@ -124,6 +131,8 @@ console.log('>>', this.huntStore.$state)
     }
 
     this.map = mainMap;
+    this.map.controls[google.maps.ControlPosition.TOP_LEFT].push(document.getElementById('map-suggest'));
+
     var center;
     if (zip) {
       try {
@@ -159,8 +168,19 @@ console.log('>>', this.huntStore.$state)
         this.addStopMarker(pos, route);
       })
       this.initialRouteSyncing = new Date().getTime();
+      this.setMapBounds(true);
     }
   }
+
+  /*fitBounds() {
+    var bounds = new google.maps.LatLngBounds();
+    if (markers.length>0) { 
+        for (var i = 0; i < markers.length; i++) {
+           bounds.extend(markers[i].getPosition());
+          }    
+          this.gmap.fitBounds(bounds);
+      }
+  }*/
 
   async initRouteWatcher () {
     //use this to set this.store.$state.setupStopsOk 
@@ -304,6 +324,21 @@ console.log('>>', this.huntStore.$state)
     this.addStopMarker(pos);
   }
 
+  addSuggestionMarker(id) {
+    var i, m, suggest;
+
+    for(i=0; i < this.suggestmarkers.length; i++) {
+      m = this.suggestmarkers[i];
+      if (m.id == id) {
+        suggest = m;
+        break;
+      }
+    }
+    const {lat, lng, clue, title, position} = suggest;
+    const routeData = {clue, title};
+    this.addStopMarker(position, routeData);
+  }
+
   addStopMarker(pos, routeData) {
     const ctr = this.stopmarkers.length + 1;
     const id = 'm:' + nanoid(8);
@@ -348,9 +383,9 @@ console.log('>>', this.huntStore.$state)
     console.log('getCurrentRoute', this.store.getCurrentRoute())
   }
   
-  setMapBounds() {
+  setMapBounds(nolimit) {
     console.log('setMapBounds', this.stopmarkers)
-    if (this.stopmarkers.length < 3) return;
+    if (!nolimit && this.stopmarkers.length < 3) return;
     var p, loc;
     const bounds = new this.gmap.LatLngBounds()
     for (var i = 0; i < this.stopmarkers.length; i++) {
@@ -399,10 +434,10 @@ console.log('>>', this.huntStore.$state)
     this.setCurrent(marker);
     console.log('stopMarkerClick', marker, $cyoMapLib.store.$state)
     var content = `
-      <div class="stop-marker-box" data-index="${marker.index}">
-        <b>Stop ${marker.ctr}</b><br>
+      <div class="stop-marker-box map-info-box" data-index="${marker.index}">
+        <p><b>Stop ${marker.ctr}</b></p>
         <p>${marker.address}</p>
-        <p class="bottom-action"><a href="javascript:;" onclick="$cyoMapLib.removeStopMarker(${marker.index})" class="del">[remove]</a></p>
+        <p class="bottom-action"><a href="javascript:;" onclick="$cyoMapLib.removeStopMarker(${marker.index})" class="btn btn-primary mini del"><i class="fas fa-trash"></i> remove</a></p>
       </div>
       `;
 
@@ -617,28 +652,65 @@ console.log('>>', this.huntStore.$state)
     
   }
 
+  suggestionClick (ev, marker) {
+    this.setCurrent(marker);
+    if (!marker.title) marker.title = null;
+    var content = `
+      <div class="stop-suggest-box map-info-box">
+        <p><b>Clue: ${marker.clue}</b><p>
+        <p>${marker.title}</p>
+        <p class="bottom-action">
+          <a href="javascript:;" 
+            onclick="$cyoMapLib.addSuggestionMarker(${marker.id})" class="btn btn-primary mini"><i class="fas fa-plus"></i> Add as Stop</a></p>
+      </div>
+      `;
+
+    this.suggestInfoWindow.setContent(content);
+
+    this.suggestInfoWindow.open({
+      anchor: marker,
+      map: this.map,
+      shouldFocus: false,
+    });
+
+    
+  }
+  addSuggestionMarkerListener (marker) {
+   marker.addListener('click', (event) => this.suggestionClick(event, marker));
+  }
+
   makeSuggestionMarkers (data) {
     this.resetSuggestionMarkers();
     
     console.log('ssss', data)
   
-    const suggs = []; var m, marker = getIcon('flag');
+    const suggs = []; var m, marker = getIcon('star-square', {
+      fillColor: '#FF2E2E',
+      fillOpacity: 2,
+      strokeColor: '#333333',
+      strokeWeight: 0,
+      opacity: 0.8,
+      size: new google.maps.Size(42, 42)
+    });
     var i = 0;
     data.forEach((s) => {
       var pos = {lat: parseFloat(s.lat), lng: parseFloat(s.lng)};
       var d = {
         position: pos,
         title: s.title,
-        idid: s.idid,
+        clue: s.clue,
+        id: s.id,
         rid: s.race_id,
         map: this.map,
         icon: marker,
         draggable: true,
         clickable: true,
-        label: s.title
+        //label: s.title,
+        _data: s
       };
       m = new window.google.maps.Marker(d);
       this.suggestmarkers.push(m)
+      this.addSuggestionMarkerListener(m)
       //suggs.push(m);
       console.log('makeSuggestionMarkers', m)
     });
@@ -668,6 +740,9 @@ function $$(r) {
 }
 
 const MarkerIcons = {
+  'star-square': 'M19,3A2,2 0 0,1 21,5V19C21,20.11 20.1,21 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3H19M15.58,17L14.63,12.92L17.79,10.19L13.62,9.83L12,6L10.38,9.84L6.21,10.2L9.37,12.93L8.42,17L12,14.84L15.58,17Z',
+  'compass': 'M14.19,14.19L6,18L9.81,9.81L18,6M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,10.9A1.1,1.1 0 0,0 10.9,12A1.1,1.1 0 0,0 12,13.1A1.1,1.1 0 0,0 13.1,12A1.1,1.1 0 0,0 12,10.9Z',
+  'star': "M 70.561 87.975 c -0.579 0 -1.161 -0.14 -1.698 -0.422 l -23.548 -12.38 c -0.197 -0.104 -0.432 -0.102 -0.629 -0.001 L 21.138 87.553 c -1.239 0.648 -2.71 0.542 -3.839 -0.279 c -1.13 -0.821 -1.685 -2.187 -1.449 -3.564 l 4.497 -26.219 c 0.038 -0.219 -0.035 -0.443 -0.195 -0.599 L 1.103 38.323 c -1.001 -0.975 -1.354 -2.407 -0.922 -3.736 c 0.432 -1.328 1.558 -2.279 2.941 -2.48 l 26.326 -3.826 c 0.221 -0.032 0.411 -0.17 0.51 -0.37 L 41.732 4.055 c 0.619 -1.253 1.87 -2.031 3.267 -2.031 c 1.397 0 2.65 0.778 3.268 2.031 l 0 0 l 11.773 23.856 c 0.099 0.2 0.29 0.339 0.51 0.37 l 26.326 3.826 c 1.383 0.201 2.51 1.151 2.942 2.48 s 0.078 2.76 -0.922 3.735 l -19.05 18.569 c -0.159 0.155 -0.232 0.38 -0.194 0.598 l 4.497 26.22 c 0.236 1.378 -0.32 2.744 -1.45 3.565 C 72.06 87.739 71.313 87.975 70.561 87.975 z",
   'flag': 'M34.7,73.3V48.4l34.6-10.1c0.7-0.2,1.2-0.8,1.2-1.5s-0.4-1.4-1-1.7L33.7,20.5c-0.5-0.2-1.1-0.2-1.6,0.2   c-0.5,0.3-0.7,0.8-0.7,1.4v51.2H34.7z',
 	'pinmap': 'M0-48c-9.8 0-17.7 7.8-17.7 17.4 0 15.5 17.7 30.6 17.7 30.6s17.7-15.4 17.7-30.6c0-9.6-7.9-17.4-17.7-17.4z',
 	'pinsquare': 'M22-48h-44v43h16l6 5 6-5h16z',
@@ -702,8 +777,9 @@ function getMapViewableRadius (map) {
   return proximitymiles;
 }
 
-function getIcon (k) {
-  return {
+function getIcon (k, obj) {
+  if (!obj) obj = {}; 
+  return {...{
     path: MarkerIcons[k],
     fillColor: '#cd4b5b',
     fillOpacity: 1,
@@ -713,7 +789,7 @@ function getIcon (k) {
     scaledSize: new google.maps.Size(21, 30),
     labelOrigin: new google.maps.Point(0,-30),
     anchor: new google.maps.Point(0,0),
-  };
+  }, ...obj};
 }
 
 
