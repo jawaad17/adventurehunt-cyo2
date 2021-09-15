@@ -28,6 +28,7 @@
 import { ref, onBeforeMount, onMounted, onUnmounted, watch } from "vue";
 import logic from '@/hooks/app/wizard/step2';
 import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
+import { viewport } from '@/hooks/helpers';
 
 export default {
   name: "GMap",
@@ -55,6 +56,7 @@ export default {
     // load in the google script
     onMounted(() => {
       setTimeout(() => {
+        console.log('viewport', viewport())
         /*var el = document.getElementById('#mapbox');
         el.style.height = '200px'
         const cyomapstore = useCyoMapStore();

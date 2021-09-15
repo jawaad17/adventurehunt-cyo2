@@ -6,7 +6,7 @@
         </div>
     </header>
 
-    <div class="w-full wrapper" id="mainContainer" ref="mainContainer" style="border: 1px solid red;">
+    <div class="w-full wrapper" id="mainContainer" ref="mainContainer" style="border: 0px solid red;">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
             <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapStore.$state.focusedRoute">
@@ -146,7 +146,7 @@
 
             
         </div>
-        <div class="lg:w-2/3 2xl:w-3/4 flex flex-col" style="float:right; border: 1px solid green;">
+        <div class="lg:w-2/3 2xl:w-3/4 flex flex-col" style="float:right; border: 0px solid green;">
             <p>
               <a @click="mapLogic.setMapBounds()" class="btn btn-primary hidden">show all markers</a>
             </p>

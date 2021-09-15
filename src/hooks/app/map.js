@@ -1,7 +1,7 @@
 //define the main cyo map here
 import { doFetch, $ax } from '@/hooks/utils';
 import { defineStore } from 'pinia'
-import { waitFor } from '@/hooks/helpers'
+import { waitFor, viewport } from '@/hooks/helpers'
 import { useDebounceFn } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { useHunt } from '@/stores/hunt';
@@ -101,7 +101,11 @@ class MapCreate {
   }
 
   async initMap (mapEl, props, gmap) {
-     this.gmap = gmap;
+    console.log('mapEl', mapEl)
+    const v = viewport()
+    mapEl.style.height = (v.height - 112) + 'px';
+    waitFor(10)
+    this.gmap = gmap;
     this.gev = gmap.event;
     this.directionTravelMode = this.gmap.TravelMode.DRIVING; //DRIVING
     this.stopPolyline = new gmap.Polyline({strokeColor: this.stoplineColor });
@@ -337,8 +341,8 @@ console.log('>>', this.huntStore.$state)
         break;
       }
     }
-    const {lat, lng, clue, title, position} = suggest;
-    const routeData = {clue, title};
+    const {lat, lng, clue, title, position, address} = suggest;
+    const routeData = {clue, title, address};
     this.addStopMarker(position, routeData);
     if (suggest.suggestInfoBox) {
       suggest.suggestInfoBox.close()
@@ -346,6 +350,7 @@ console.log('>>', this.huntStore.$state)
   }
 
   addStopMarker(pos, routeData) {
+    console.log('addStopMarker', pos, routeData)
     const ctr = this.stopmarkers.length + 1;
     const id = 'm:' + nanoid(8);
     var stop = {
@@ -366,14 +371,14 @@ console.log('>>', this.huntStore.$state)
       if (routeData.clue) r.clue = routeData.clue;
       if (routeData.challenges) r.challenges = routeData.challenges;
       if (routeData.nochallenge) r.nochallenge = routeData.nochallenge;
-
+      if (routeData.address) r.address = routeData.address;
       route = {...route, ...r};
     }
 
     var marker = new this.gmap.Marker(stop);
     this.store.$state.routes[id] = route;
     this.setCurrent(marker);
-    this.setAddress(marker);
+    if (!route.address || route.address != '') this.setAddress(marker);
     this.stopmarkers.push(marker);
     this.stoplines.push(pos);
     this.addStopMarkerListener(marker);
@@ -536,6 +541,24 @@ console.log('>>', this.huntStore.$state)
     });
   }
 
+  addAddress (marker) {
+
+    var address, location = marker.position, this_ = this;
+    
+    var geocoder = new this.gmap.Geocoder();
+    geocoder.geocode({
+      'latLng': location
+    }, function(results, status) {
+      if (status == this_.gmap.GeocoderStatus.OK) {
+        if (results[0]) {
+          //console.log('address is', results[0].formatted_address);
+          address = results[0].formatted_address;
+          marker.address = address;
+        }
+      }
+    });
+  }
+
   setCurrent (marker) {
     console.log('this.setCurrent', marker.id, this.store.$state);
     //const store = useCyoMapStore();
@@ -660,6 +683,7 @@ console.log('>>', this.huntStore.$state)
 
   suggestionClick (ev, marker) {
     this.setCurrent(marker);
+    this.addAddress(marker);
     marker.suggestInfoBox = this.suggestInfoWindow;
     if (!marker.title) marker.title = null;
     var content = `
