@@ -98,6 +98,7 @@ class MapCreate {
     this.directionlines = [];
     this.stoplineColor = '#ccc'; //'#4986E7';
     this.directionlineColor = '#4986E7';
+    this.directionData = {};
   }
 
   async initMap (mapEl, props, gmap) {
@@ -168,11 +169,11 @@ console.log('>>', this.huntStore.$state)
     const { stops } = exist;
     if (stops && stops.length > 0) {
       console.log('~> init existing routes from api')
-      
+      const total = stops.length;
       stops.forEach((route) => {
         pos = route.position;
         console.log('~> init sync route', route)
-        this.addStopMarker(pos, route);
+        this.addStopMarker(pos, route, {init: true, total});
       })
       this.initialRouteSyncing = new Date().getTime();
       this.setMapBounds(true);
@@ -349,7 +350,7 @@ console.log('>>', this.huntStore.$state)
     }
   }
 
-  addStopMarker(pos, routeData) {
+  addStopMarker(pos, routeData, initInfo) {
     console.log('addStopMarker', pos, routeData)
     const ctr = this.stopmarkers.length + 1;
     const id = 'm:' + nanoid(8);
@@ -378,13 +379,34 @@ console.log('>>', this.huntStore.$state)
     var marker = new this.gmap.Marker(stop);
     this.store.$state.routes[id] = route;
     this.setCurrent(marker);
-    if (!route.address || route.address != '') this.setAddress(marker);
+    if (route.address == '') {
+      console.log('~~~~ no address ', route.id)
+      this.setAddress(marker);
+    } else {
+      marker.address = route.address
+    }
     this.stopmarkers.push(marker);
     this.stoplines.push(pos);
     this.addStopMarkerListener(marker);
     this.addStopLines();
 
-    this.showPathDirection();
+    var ts = 200;
+    var dir = true;
+    if (initInfo && initInfo.init == true) {
+      dir = false;
+      ts = 500;
+      var l = this.stopmarkers.length;
+      if (l == initInfo.total) {
+       dir = true;
+      }
+    }
+
+    if (dir) {
+      setTimeout(() => {
+        console.log('start paths')
+        this.showPathDirection();
+      }, ts)
+    }
 
     setTimeout(() => {
       this.setMapBounds();
@@ -443,11 +465,21 @@ console.log('>>', this.huntStore.$state)
 
   stopMarkerClick (ev, marker) {
     this.setCurrent(marker);
-    console.log('stopMarkerClick', marker, $cyoMapLib.store.$state)
+    console.log('stopMarkerClick', marker)
+    if (marker.address == '' 
+        && $cyoMapLib.store.$state.focusedRoute.address != ''
+        && $cyoMapLib.store.$state.focusedRoute.id == marker.id) {
+      
+      marker.address = $cyoMapLib.store.$state.focusedRoute.address
+    }
+    if (marker.away && marker.away != '') {
+      $cyoMapLib.store.$state.focusedRoute.away = marker.away
+    }
     var content = `
       <div class="stop-marker-box map-info-box" data-index="${marker.index}">
         <p><b>Stop ${marker.ctr}</b></p>
         <p>${marker.address}</p>
+        <p>${marker.away}</p>
         <p class="bottom-action"><a href="javascript:;" onclick="$cyoMapLib.removeStopMarker(${marker.index})" class="btn btn-primary mini del"><i class="fas fa-trash"></i> remove</a></p>
       </div>
       `;
@@ -570,7 +602,7 @@ console.log('>>', this.huntStore.$state)
   }
 
   
-  showDirectionPath (start, end) {
+  showDirectionPath (start, end, mStart, mEnd) {
     console.log('show directions')
     const dopts = {
       suppressMarkers: true,
@@ -581,6 +613,11 @@ console.log('>>', this.huntStore.$state)
     const directionsRenderer = new this.gmap.DirectionsRenderer(dopts);
     const directionsService = new this.gmap.DirectionsService();
     
+    const k = `${mStart.id}_${mEnd.id}`;
+    const startData = {id: mStart.id};
+    const endData = {id: mEnd.id};
+    
+
     this.directionlines.push(directionsRenderer);
     directionsService
       .route({
@@ -589,9 +626,18 @@ console.log('>>', this.huntStore.$state)
         travelMode: this.directionTravelMode,
       })
       .then((response) => {
+        //alert('r')
         console.log('show directions resp', response)
         directionsRenderer.setDirections(response);
         directionsRenderer.setMap(this.map);
+        this.directionData[k] = {data: response, start: startData, end: endData}
+        mEnd.awayData = response.routes[0].legs[0];
+        mEnd.away = mEnd.awayData.distance.text + ' away from Stop ' + (mEnd.ctr - 1)
+        if (mEnd.id == this.store.$state.focusedRoute.id) {
+            this.store.$state.focusedRoute.away = mEnd.away;
+            this.store.$state.focusedRoute.awayData = mEnd.awayData;
+            
+           }
       })
       .catch((e) =>console.log(e));
 
@@ -612,27 +658,30 @@ console.log('>>', this.huntStore.$state)
     this.directionlines = [];
   }
   createPathDirection () {
-    console.log('showPathDirection')
+    console.log('~createPathDirection', this.stopmarkers.length)
     if (this.stopmarkers.length < 2) return;
     var dirPath, dir = null, s, e;
     this.clearAllDirectionPath();
     
     this.directionPathRenders = [];
     //directionPathRenders
-
-    for(var i = 0; i < this.stopmarkers.length; i++) {
+    var s,e,l = this.stopmarkers.length;
+    for(var i = 0; i < l; i++) {
       
       try {
         s = this.stopmarkers[i];
         e = this.stopmarkers[i+1];
+        console.log('>>dir '+ l, i, {s, e})
+        //console.log('dir '+ l, {s, e}, s.address, e.address)
         if (s.address && e.address) {
-          dir = this.showDirectionPath(s.address, e.address);
+          console.log('>>>dir '+ l, {s, e})
+          dir = this.showDirectionPath(s.address, e.address, s, e);
         }
         //dirPath = {dir, from: s.id, to: e.id};
         //this.directionPathRenders.push(dirPath)
       
       } catch (e) {
-
+        //console.log(e)
       }
 
     }

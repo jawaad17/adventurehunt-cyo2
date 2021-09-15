@@ -60,6 +60,7 @@
                         <div class="loc-number">{{cyoMapStore.$state.focusedRoute.ctr}}</div>
                         <div>
                             <p class="text-sm">{{cyoMapStore.$state.focusedRoute.address}}</p>
+                            <p class="text-sm">{{cyoMapStore.$state.focusedRoute.away}}</p>
                         </div>
                     </div>
                 </div>
