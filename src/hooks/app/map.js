@@ -515,12 +515,20 @@ console.log('>>', this.huntStore.$state)
     this.updateStopMarkersIndex();
     this.store.$state.routes[marker.id] = null;
     delete this.store.$state.routes[marker.id];
-
-    if(this.stopmarkers[index - 1]) {
-      this.setCurrent(this.stopmarkers[index - 1]);
+    if (index < 1) {
+      this.stopmarkers = [];
+      this.store.$state.routes = {};
+      this.huntStore.$state.focusedRoute = {};
+      this.huntStore.wsave_stopsKv({reset: true});
+      this.huntStore.syncWizard();
     } else {
-      this.setCurrent(this.stopmarkers[this.stopmarkers.length - 1]);
+      if(this.stopmarkers[index - 1]) {
+        this.setCurrent(this.stopmarkers[index - 1]);
+      } else {
+        this.setCurrent(this.stopmarkers[this.stopmarkers.length - 1]);
+      }
     }
+    
     this.clearAllDirectionPath();
     setTimeout(() => {
       this.showPathDirection();
@@ -594,7 +602,8 @@ console.log('>>', this.huntStore.$state)
   }
 
   setCurrent (marker) {
-    console.log('this.setCurrent', marker.id, this.store.$state);
+    if (!marker) return;
+    //console.log('this.setCurrent', marker.id, this.store.$state);
     //const store = useCyoMapStore();
     this.store.$state.current = marker.id;
 

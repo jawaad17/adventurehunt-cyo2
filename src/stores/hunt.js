@@ -149,7 +149,14 @@ export const useHunt = defineStore('hunt', {
     },
     wsave_stopsKv(obj) {
      console.log(' sync routes', obj)
-      this.wizard.stops = this.makeStops(obj);
+     var objStop;
+     if (obj.reset && obj.reset == true) {
+      objStop = null;
+      this.wizard.stops_cleared = true;
+     } else {
+      objStop = obj;
+     }
+      this.wizard.stops = this.makeStops(objStop);
       this.wsave_debug('wsave_stops_kv', obj);
     },
     wsave_stops(arr) {
@@ -171,6 +178,8 @@ export const useHunt = defineStore('hunt', {
       this.wizard._sync[key] = obj;
     },
     makeStops (obj) {
+      if (obj == null) return [];
+
       var k, stops = [];
       for( k in obj) {
         stops.push(this.makeStop(obj[k]))
