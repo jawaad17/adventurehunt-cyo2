@@ -10,9 +10,23 @@
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
             <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapStore.$state.focusedRoute">
+                        <select @change="cyoMapLib.selectStop($event.target.value, $event); " class="float-right h-10 absolute -mt-1 right-5">
+                           <option value="">Go to ...</option>
+
+                           <option 
+                            v-for="index in cyoMapStore.getRoutesTotal()" 
+                            :value="index" 
+                            :key="index">Stop {{index}}</option>
+                           
+                        </select>
                 <div class="form-group mb-5">
+                    
                     <Popover class="relative info">
-                        <h3>Select Stop {{cyoMapStore.$state.focusedRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        
+                        <h3>Select Stop {{cyoMapStore.$state.focusedRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton>
+                            
+                            </h3>
+
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -32,8 +46,14 @@
                                 </ul>
                             </PopoverPanel>
                         </transition>
+
+                                            
+
+
+
                     </Popover>
-                    
+
+
                     
 
                     <div class="flex py-5">

@@ -44,6 +44,9 @@ export const useCyoMapStore = defineStore('cyomapstore', {
         this.routes[routeId][key].push(val);
       }
     },
+    getRoutesTotal() {
+      return Object.keys(this.routes).length
+    },
     reviewRoutes () {
       const l = Object.keys(this.routes).length;
       var r, ok, id;
@@ -731,6 +734,19 @@ console.log('>>', this.huntStore.$state)
   
       this.suggestmarkers = [];
       console.log('resetting done')
+    }
+  }
+
+  selectStop (stop, $ev) {
+    console.log(this.stopmarkers)
+    if (stop != '') {
+      var ii = parseInt(stop) - 1;
+      this.gmap.event.trigger(this.stopmarkers[ii], 'click')
+    }
+    if ($ev) {
+      setTimeout(() => {
+        $ev.target.value = '';
+      }, 2000)
     }
   }
 }
