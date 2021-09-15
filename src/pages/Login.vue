@@ -38,11 +38,8 @@
 					<Field type="text" name="password" class="form-control" />
 				</div>
 
-				<input
-					class="btn btn-primary w-full mt-3"
-					type="submit"
-					value="Login"
-				/>
+				<Btn :isLoading="isLoading" class="btn btn-primary w-full mt-3"
+					type="submit">Login</Btn>
 			</form>
 		</div>
 
@@ -53,33 +50,47 @@
 </template>
 
 <script>
+	import Btn from '@/components/Btn.vue'
   import { useAuth } from '@/stores/auth';
   import { Field, useForm } from 'vee-validate';
-  import { useRouter, useRoute } from 'vue-router'
+  import { useRouter, useRoute } from 'vue-router';
+	import { waitFor } from '@/hooks/helpers';
+	import { ref } from 'vue';
   
   export default {
     components: {
-      Field,
+      Field, Btn
     },
     setup() {
       const auth = useAuth();
       const { handleSubmit, errors } = useForm();
       const router = useRouter();
       const route = useRoute();
-  
+			const isLoading = ref(false);
       const onSubmit = handleSubmit(async (data) => {
+				isLoading.value = true;
+				console.log('submitting ...')
+				await waitFor(10);
+
         var to = '/app';
         if (route.query.path) {
           to = route.query.path;
         }
-        const ok = await auth.doLogin(data);
-        if (ok) {
-          router.push(to)
-        }
+				try {
+					const ok = await auth.doLogin(data);
+					isLoading.value = false;
+					if (ok) {
+						router.push(to)
+					}
+				} catch (e) {
+					isLoading.value = false;
+					const message = e.message || 'Unable to login at this time.'
+					alert(message)
+				}
       })
   
       return {
-        errors,
+        errors, isLoading,
         onSubmit
       };
     }

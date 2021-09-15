@@ -72,9 +72,10 @@ export const useAuth = defineStore('auth', {
       cookies.remove(cookiename);
     },
     async doLogin (params) {
-      console.log(params);
+      
       try {
         const auth = await login(params);
+        //console.log({params, auth});
         this.tagAsAuth(auth.token);
         this.user = auth.userinfo;
         this.expires = auth.expires;
@@ -83,6 +84,7 @@ export const useAuth = defineStore('auth', {
         return true;
       } catch (e) {
         console.log(e);
+        throw e;
       }
       return false;
     },
