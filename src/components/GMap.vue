@@ -9,8 +9,8 @@
       style="display:none"
     />
     <div style="position: absolute; left: -1000px;">
-        <div id="map-suggest" style="background: #f7f7f7; padding: 1em;">
-          <span style="">Show all existing stops and clues</span>
+        <div id="map-suggest" style="background: #fff; padding: 1em; box-shadow: rgba(0, 0, 0, 0.3) 0px 1px 4px -1px;">
+          <span style="color: rgba(220, 61, 61)">Show all existing stops and clues</span>
           <label class="switch"><input type="checkbox" @change="cyoMapLib.toggleSuggestions()" />    <div></div>
           </label>
       
@@ -152,8 +152,8 @@ export default {
   margin-right: 5px;
   display: inline-block;
   position: relative;
-  color:#B90000;
-  font-size: 10pt;
+  color: rgba(220, 61, 61);
+  font-size: 11pt;
 }
 
 /** Switch
