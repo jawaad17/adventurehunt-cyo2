@@ -476,6 +476,7 @@ console.log('>>', this.huntStore.$state)
     if (marker.away && marker.away != '') {
       $cyoMapLib.store.$state.focusedRoute.away = marker.away
     }
+    if (marker.away == undefined) marker.away = '';
     var content = `
       <div class="stop-marker-box map-info-box" data-index="${marker.index}">
         <p><b>Stop ${marker.ctr}</b></p>
