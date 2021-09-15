@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "VITE_STACK_MODE=spa vite --host",
-    "build": "VITE_STACK_MODE=spa vite build",
+    "build": "VITE_STACK_MODE=spa vite build && cp -R src/assets/images dist/images",
     "vbuild": "vite-ssr build",
     "serve": "VITE_STACK_MODE=spa vite preview",
     "devssr": "vite-ssr dev",
