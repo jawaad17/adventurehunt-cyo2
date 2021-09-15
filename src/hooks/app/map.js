@@ -340,6 +340,9 @@ console.log('>>', this.huntStore.$state)
     const {lat, lng, clue, title, position} = suggest;
     const routeData = {clue, title};
     this.addStopMarker(position, routeData);
+    if (suggest.suggestInfoBox) {
+      suggest.suggestInfoBox.close()
+    }
   }
 
   addStopMarker(pos, routeData) {
@@ -657,6 +660,7 @@ console.log('>>', this.huntStore.$state)
 
   suggestionClick (ev, marker) {
     this.setCurrent(marker);
+    marker.suggestInfoBox = this.suggestInfoWindow;
     if (!marker.title) marker.title = null;
     var content = `
       <div class="stop-suggest-box map-info-box">
@@ -668,14 +672,17 @@ console.log('>>', this.huntStore.$state)
       </div>
       `;
 
-    this.suggestInfoWindow.setContent(content);
-
+    const suggestInfo = this.suggestInfoWindow.setContent(content);
+    
     this.suggestInfoWindow.open({
       anchor: marker,
       map: this.map,
       shouldFocus: false,
     });
 
+    /*this.gmap.event.addListener(this.suggestInfoWindow, 'domready', () => {
+      console.log('sinfo loaded', marker, suggestInfo)
+    });*/
     
   }
   addSuggestionMarkerListener (marker) {
