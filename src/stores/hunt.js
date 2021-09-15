@@ -116,6 +116,7 @@ export const useHunt = defineStore('hunt', {
       }
       try {
         $ax.post('my_hunt/sync', post)
+        if (this.wizard.stops_cleared) delete this.wizard.stops_cleared;
         return true;
       } catch (error) {
         console.error(e);
