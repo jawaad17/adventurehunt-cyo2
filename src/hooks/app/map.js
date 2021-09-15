@@ -238,6 +238,7 @@ console.log('>>', this.huntStore.$state)
         const pos = {lat: loc.lat(), lng: loc.lng()};
         this.addStopMarker(pos, true);
         this.searchEl.value = '';
+        this.setMapBounds(true);
         /*
         places.forEach((place) => {
           if (!place.geometry || !place.geometry.location) {
