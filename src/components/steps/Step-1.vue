@@ -40,7 +40,7 @@
                             <div class="w-full lg:w-1/2">
                                 <div class="form-group">
                                     <label for="huntPassword">Set Hunt Password</label>
-                                    <Field type="password" name="huntPassword" class="form-control" />
+                                    <Field type="text" name="huntPassword" class="form-control" />
                                     <small>Your group will use this to login to the app and access the Hunt</small>
                                 </div>
                             </div>
