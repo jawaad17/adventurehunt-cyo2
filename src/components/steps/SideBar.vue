@@ -22,7 +22,7 @@
 
           <li  :class="setActive(2, step)">
               <Popover class="relative">
-              <h3>Setup Your Stops & Clues<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+              <h3>Setup Your Stops, Clues & Challenges<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
               <transition
                   enter-active-class="transition duration-200 ease-out"
@@ -71,7 +71,7 @@
                   leave-to-class="translate-y-1 opacity-0"
               >
                   <PopoverPanel class="tooltip">
-                      <p>You cannot move forward until you have tested your hunt</p>
+                      <p>Before releasing your Hunt live to your group, you are required to test it.</p>
                   </PopoverPanel>
               </transition>
               </Popover>
