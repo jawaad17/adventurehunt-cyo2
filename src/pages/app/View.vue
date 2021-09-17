@@ -3,7 +3,7 @@
   <client-only>
     <Welcome :id="id" v-if="step == ''" />
     <Step1 v-if="step == '1'" />
-    <Step2A v-if="step == '2' && subStep == 'a' " />
+    <Step2A v-if="step == '2' " />
     <Step3 v-if="step == '3'" />
     <Step4 v-if="step == '4'" />
     <Step5 v-if="step == '5'" />
