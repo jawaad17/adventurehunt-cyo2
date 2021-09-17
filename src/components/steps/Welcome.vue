@@ -83,7 +83,7 @@ export default {
             description: 'Name your Hunt, choose start date & time, set Hunt password',
             },
             {
-            name: 'Setup Your Stops & Clues',
+            name: 'Setup Your Stops, Clues & Challenges',
             description: 'We offer thousands of existing stops and clues plus plenty of tips to guide you to create your own',
             },
             {
@@ -92,7 +92,7 @@ export default {
             },
             {
             name: 'Test Your Hunt',
-            description: 'You cannot move forward until you have tested your hunt',
+            description: 'Before releasing your Hunt live to your group, you are required to test it.',
             },
             {
             name: 'Add Your Group Members',
