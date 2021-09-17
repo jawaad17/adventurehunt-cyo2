@@ -2,16 +2,20 @@
 <client-only>
 	<header class="bg-white border-b-4 border-light-gray">
         <div class="w-11/12 mx-auto py-2">
+        <a href="/">
             <img alt="Vue logo" src="@/assets/logo.png" width="80" />
+            </a>
         </div>
     </header>
-
-    <div class="w-full wrapper" id="mainContainer" ref="mainContainer" style="border: 0px solid red;">
+    <div v-show="substep == 'a'">
+        <Step2Welcome :id="id" />
+    </div>
+    <div v-show="substep == 'b' " class="w-full wrapper" id="mainContainer" ref="mainContainer" style="border: 0px solid red;">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
             <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapStore.$state.focusedRoute">
                         <select @change="cyoMapLib.selectStop($event.target.value, $event); " class="float-right h-10 absolute -mt-1 right-5">
-                           <option value="">Go to ...</option>
+                           <option value="">Select Stop</option>
 
                            <option 
                             v-for="index in cyoMapStore.getRoutesTotal()" 
@@ -112,12 +116,14 @@
                             leave-to-class="translate-y-1 opacity-0"
                         >
                             <PopoverPanel class="tooltip">
-                                <p>We suggest things unique to your group, company, area, etc. For example:</p>
+                                <p>Click on + Add Challenge to Start</p>
                                 <ul>
-                                    <li>Historical landmarks & statues</li>
-                                    <li>Great view points & public parks</li>
-                                    <li>Outdoorsy, adventurous locations</li>
-                                    <li>Indoor stops are discouraged as service is weak and GPS doesn’t read elevation from 1st to 20th floor</li>
+                                    <li>Pick on our preset challenges or</li>
+                                    <li>Add Your Own!</li>
+                                    <li>You may set lower points for easier challenge or</li>
+                                    <li>Set higher value to those challenges you most want to be completed</li>
+                                    <li>Total of 3 Challenges Points per stop will be needed to move on.</li>
+                                    <li>Not every stop has to include challenges, we recommend about ⅔ of your stops to have challenges.</li>
                                 </ul>
                             </PopoverPanel>
                         </transition>
@@ -135,7 +141,7 @@
                 <div class="py-3 mt-auto text-center">
                     <button type="button" 
                     
-                        @click="cyoMapStore.setRouteData(cyoMapStore.$state.focusedRoute.id, 'nochallenge', !cyoMapStore.$state.focusedRoute?.nochallenge)" class="btn-transparent text-sm">Challenges not required for this stop</button>
+                        @click="cyoMapStore.setRouteData(cyoMapStore.$state.focusedRoute.id, 'nochallenge', !cyoMapStore.$state.focusedRoute?.nochallenge)" class="btn-transparent text-sm">Enable/Disable challenges this stop</button>
                 </div>
 
                 <div class="py-3 mt-auto text-center" :class="{'hidden': !cyoMapStore.$state.setupStopsOk}">
@@ -218,18 +224,30 @@
                             :class="{'text-brand-red': (pickedChallenge == name), 'text-dark-gray': (pickedChallenge != name)}"
                             >{{value.name}}</p>
                     </a>
+                    <a href="javascript:;" @click="pickedChallenge = 'custom'"
+                        
+                        class="flex items-center border border-light-gray px-5 py-3 rounded">
+                        <div class="mr-5">
+                            <img :src="`/images/custom.svg`" alt="" class="hidden">
+                            </div>
+                        <p class=" text-lg font-semibold tracking-tighter"
+                            :class="{'text-brand-red': (pickedChallenge == 'custom'), 'text-dark-gray': (pickedChallenge != 'custom')}"
+                            >Add My Own</p>
+                    </a>
 
                    
                 </div>
 
                 <div class="form-group mb-5">
                     <label for="">Challenge</label>
-                    <select @change="setChallenge($event)" class="form-control">
+                    <select @change="setChallenge($event)" class="form-control" :class="{'hidden': (pickedChallenge == 'custom')}">
                         <option value=""></option>
                         <option v-for="item in hunt.getChallenges(pickedChallenge)" :key="item.id" :value="item.id">
                             {{item.name}}
                         </option>
                     </select>
+                    <input @keyup="setChallengeCustom($event)"
+                        type="text" class="form-control" :class="{'hidden': (pickedChallenge != 'custom')}" />
                 </div>
 
                 <div class="form-group mb-5">
@@ -267,11 +285,11 @@ import GMap from '@/components/GMap.vue';
 import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
 import { useHunt } from '@/stores/hunt';
 import { useRouter } from 'vue-router';
-
+import { useRouteParams } from '@/hooks/route-params';
+import Step2Welcome from '@/components/steps/Step2Welcome.vue';
 
 import { ref, onMounted, getCurrentInstance } from 'vue'
 import {
- 
         Popover,
         PopoverButton,
         PopoverPanel,
@@ -282,6 +300,7 @@ import {
         DialogTitle, 
 } from '@headlessui/vue'
 import { Field, useForm } from 'vee-validate'
+import { waitFor } from '@/hooks/helpers';
 
 //needs testing on build
 const getSrc = (name) => {
@@ -294,6 +313,7 @@ const getSrc = (name) => {
 export default {
     name: "Step-2",
     components: {
+        Step2Welcome,
         GMap,
         Popover, 
         PopoverButton,
@@ -316,6 +336,15 @@ export default {
         const challenges = hunt.$state.challenges;
         let pickedChallenge = ref();
         let chl = ref({id: null, challenge: null, points: null});
+        
+        //const substep = ref('A');
+        const substep = useRouteParams('sub', async (nsub) => {
+            substep.value = nsub;
+            if (nsub == 'b') {
+                await waitFor(100)
+                cyoMapLib.setMapBounds();
+            }
+        });
 
         onMounted(() => {
             const cyoMapStore = useCyoMapStore();
@@ -342,6 +371,15 @@ export default {
           
           console.log(v, txt)
         }
+
+        function setChallengeCustom (e) {
+          const v = e.target.value;
+          chl.value.challenge = v;
+          chl.value.id = 0;
+          
+          console.log(v, txt)
+        }
+        
         function setChallengePoint (e) {
           const v = e.target.value;
           chl.value.points = v;
@@ -349,7 +387,7 @@ export default {
 
         function addChallenge(id) {
           if (!chl.value.challenge || !chl.value.points) {
-            alert('Please set challeng and points.')
+            alert('Please set challenge and points.')
             return;
           }
           cyoMapStore.setRouteData(id, 'challenges', chl.value, true);
@@ -364,13 +402,20 @@ export default {
             const url = `/app/view/${id}/3`;
             router.push(url);
         }
+        function goToMapView() {
+            const id = hunt.getCurrentId();
+            const url = `/app/view/${id}/2/b`;
+            router.push(url);
+        }
+
+        const id = hunt.getCurrentId();
         return {
-            goStep3, mainContainer,
+            goStep3, mainContainer, substep, goToMapView, id,
             cyoMapLib, cyoMapStore, hunt, challenges, getSrc, pickedChallenge,
             isOpen,
             closeModal,
             openModal,
-            setChallenge, setChallengePoint, addChallenge
+            setChallenge, setChallengeCustom, setChallengePoint, addChallenge
         }
     },
 }

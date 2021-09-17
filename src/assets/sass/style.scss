@@ -244,6 +244,106 @@ body {
     }
 }
 
+.steps2{
+    ul{
+        @apply mt-5 relative flex flex-col items-start;
+
+        padding-left: 50px;
+
+        .step-line{
+            width: 5px;
+            left: 0px;
+            height: 90%;
+            @apply absolute bg-brand-red;
+
+            @media screen and (max-width: 640px){
+                left: 15px;
+            }
+        }
+
+        &.static{
+            &::before{
+                @apply absolute bg-brand-red;
+            }
+
+            li{
+                &::before{
+                    @apply absolute text-brand-red border-brand-red bg-white text-center flex items-center justify-center;
+                }
+                
+            }
+        }
+
+        &::before{
+            
+            width: 5px;
+            left: 0px;
+            height: 90%;
+            @apply absolute bg-medium-gray;
+
+            @media screen and (max-width: 640px){
+                left: 15px;
+            }
+        }
+        
+        li{
+            @apply mb-10 relative;
+            list-style-type: disc;
+            &::before{
+                
+                @apply absolute text-medium-gray border-medium-gray bg-white text-center flex items-center justify-center;
+                font-size: 16px;
+                font-weight: 600;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                border: 3px solid;
+                left: -67px;
+                top: -5px;
+
+                @media screen and (max-width: 640px){
+                    left: -52px;
+                }
+            }
+
+            &.active{
+                &::before{
+                    @apply absolute text-brand-red border-brand-red bg-white text-center flex items-center justify-center;
+                }
+            }
+
+
+            h3{
+                @apply font-semibold text-lg tracking-tighter;
+
+                @media (max-width: 1280px){
+                    @apply text-base;
+                }
+
+                i{
+                    @apply text-sm ml-2;
+                }
+            }
+            .tooltip{
+                @apply absolute z-10 -right-10 text-white text-sm px-3 py-2 top-8;
+                background-color: #525E6D;
+
+                &::before{
+                    @apply absolute;
+                    content: '';
+                    width: 0;
+                    height: 0;
+                    border-style: solid;
+                    border-width: 0 6.5px 11px 6.5px;
+                    border-color: transparent transparent #525e6d transparent;
+                    top: -10px;
+                    right: 42px;
+                }
+            }
+        }
+    }
+}
+
 .copyright{
     @apply text-medium-gray text-xs mt-auto py-10 w-full text-center left-0;
 }
