@@ -124,11 +124,19 @@ export const useHunt = defineStore('hunt', {
       return false;
     },
 
-    async syncWizardPicked(obj) {
+    async syncWizardPicked(obj, includes) {
       var post = {}
       post.race_id = this.getCurrentId();
       post = {...obj, ...post}
       console.log('~> syncing picked wizard to api', post.race_id, post)
+      
+      if (includes) {
+        includes.forEach((k) => {
+          if (this.wizard[k]) {
+            post[k] = this.wizard[k]
+          }
+        })
+      }
       
       if (!post.race_id) {
         alert('HuntId needed here.')

@@ -79,7 +79,7 @@ export default {
 
         }
         function testHunt () {
-            return huntStore.syncWizardPicked({'testmode': true});
+            return huntStore.syncWizardPicked({'testmode': true}, ['stops']);
         }
         return { 
             tested, continueWizard, testHunt
