@@ -119,7 +119,7 @@ class MapCreate {
 
     mainMap = new window.google.maps.Map(mapEl, {
       mapTypeId: props.mapType || "hybrid",
-      zoom: props.zoom || 12, 
+      zoom: 10, 
       disableDefaultUI: props.disableUI || false,
       mapTypeControl: true,
       mapTypeControlOptions: {
@@ -643,7 +643,10 @@ console.log('>>', this.huntStore.$state)
         directionsRenderer.setMap(this.map);
         this.directionData[k] = {data: response, start: startData, end: endData}
         mEnd.awayData = response.routes[0].legs[0];
-        mEnd.away = mEnd.awayData.distance.text + ' away from Stop ' + (mEnd.ctr - 1)
+        mEnd.away = mEnd.awayData.distance.text 
+                    + ' away from Stop ' 
+                    + (mEnd.ctr - 1) 
+                    + ' (' + mEnd.awayData.duration.text + ')'
         if (mEnd.id == this.store.$state.focusedRoute.id) {
             this.store.$state.focusedRoute.away = mEnd.away;
             this.store.$state.focusedRoute.awayData = mEnd.awayData;
