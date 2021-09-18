@@ -13,12 +13,12 @@
     <div v-show="substep == 'b' " class="w-full wrapper" id="mainContainer" ref="mainContainer" style="border: 0px solid red;">
         <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
-            <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapStore.$state.focusedRoute">
+            <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapLib.store.$state.focusedRoute">
                         <select @change="cyoMapLib.selectStop($event.target.value, $event); " class="float-right h-10 absolute -mt-1 right-5">
                            <option value="">Select Stop</option>
 
                            <option 
-                            v-for="index in cyoMapStore.getRoutesTotal()" 
+                            v-for="index in cyoMapLib.store.getRoutesTotal()" 
                             :value="index" 
                             :key="index">Stop {{index}}</option>
                            
@@ -27,7 +27,7 @@
                     
                     <Popover class="relative info">
                         
-                        <h3>Select Stop {{cyoMapStore.$state.focusedRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton>
+                        <h3>Select Stop {{cyoMapLib.store.$state.focusedRoute.ctr}} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton>
                             
                             </h3>
 
@@ -61,17 +61,17 @@
                     
 
                     <div class="flex py-5">
-                        <div class="loc-number">{{cyoMapStore.$state.focusedRoute.ctr}}</div>
+                        <div class="loc-number">{{cyoMapLib.store.$state.focusedRoute.ctr}}</div>
                         <div>
-                            <p class="text-sm">{{cyoMapStore.$state.focusedRoute.address}}</p>
-                            <p class="text-sm">{{cyoMapStore.$state.focusedRoute.away}}</p>
+                            <p class="text-sm">{{cyoMapLib.store.$state.focusedRoute.address}}</p>
+                            <p class="text-sm">{{cyoMapLib.store.$state.focusedRoute.away}}</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Clue to Stop {{cyoMapStore.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Clue to Stop {{cyoMapLib.store.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -94,8 +94,8 @@
                     </Popover>
                     
                     <textarea 
-                      @change="cyoMapStore.setRouteData(cyoMapStore.$state.focusedRoute.id, 'clue', $event.target.value)"
-                      v-model="cyoMapStore.$state.focusedRoute.clue"
+                      @change="cyoMapLib.store.setRouteData(cyoMapLib.store.$state.focusedRoute.id, 'clue', $event.target.value)"
+                      v-model="cyoMapLib.store.$state.focusedRoute.clue"
                       >
                       
                     </textarea>
@@ -103,9 +103,9 @@
                     
                 </div>
 
-                <div class="form-group mb-5 " :class="{'hidden': cyoMapStore.$state.focusedRoute?.nochallenge}">
+                <div class="form-group mb-5 " :class="{'hidden': cyoMapLib.store.$state.focusedRoute?.nochallenge}">
                     <Popover class="relative info">
-                        <h3>Add Challenges to Stop  {{cyoMapStore.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Challenges to Stop  {{cyoMapLib.store.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -129,7 +129,7 @@
                         </transition>
                     </Popover>
                     <div class="mt-5">
-                      <div v-for="chl in cyoMapStore.$state.focusedRoute.challenges" :key="chl.id" class="flex">
+                      <div v-for="chl in cyoMapLib.store.$state.focusedRoute.challenges" :key="chl.id" class="flex">
                         <p class="text-brand-red font-bold mr-5 flex-shrink-0 text-lg">1</p>
                           <div><p class="text-lg font-medium">{{chl.challenge}}</p><p>
                           <span class="text-medium-gray text-sm">{{chl.points}} points</span></p></div>
@@ -141,10 +141,10 @@
                 <div class="py-3 mt-auto text-center">
                     <button type="button" 
                     
-                        @click="cyoMapStore.setRouteData(cyoMapStore.$state.focusedRoute.id, 'nochallenge', !cyoMapStore.$state.focusedRoute?.nochallenge)" class="btn-transparent text-sm">Enable/Disable challenges this stop</button>
+                        @click="cyoMapLib.store.setRouteData(cyoMapLib.store.$state.focusedRoute.id, 'nochallenge', !cyoMapLib.store.$state.focusedRoute?.nochallenge)" class="btn-transparent text-sm">Enable/Disable challenges this stop</button>
                 </div>
 
-                <div class="py-3 mt-auto text-center" :class="{'hidden': !cyoMapStore.$state.setupStopsOk}">
+                <div class="py-3 mt-auto text-center" :class="{'hidden': !cyoMapLib.store.$state.setupStopsOk}">
                     <hr class="py-3" />
                     <button type="button" @click="goStep3"
                      class="btn btn-primary text-sm">Setup Hunt Route <i class="fas fa-arrow-right ml-5"></i></button>
@@ -265,7 +265,7 @@
                     <button
                     type="button"
                     class="btn btn-primary"
-                    @click="addChallenge(cyoMapStore.$state.focusedRoute.id)"
+                    @click="addChallenge(cyoMapLib.store.$state.focusedRoute.id)"
                     >
                     Add Challenge
                     </button>
@@ -282,13 +282,14 @@
 <script>
 //import { useMap, pubsub, mapLogic } from '@/hooks/app/wizard/step2';
 import GMap from '@/components/GMap.vue';
-import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
+import { cyoMapLib } from '@/hooks/app/map';
+import { useCyoMapStore } from '@/stores/cyomap';
 import { useHunt } from '@/stores/hunt';
 import { useRouter } from 'vue-router';
 import { useRouteParams } from '@/hooks/route-params';
 import Step2Welcome from '@/components/steps/Step2Welcome.vue';
 
-import { ref, onMounted, getCurrentInstance } from 'vue'
+import { ref, onMounted } from 'vue'
 import {
         Popover,
         PopoverButton,
@@ -349,10 +350,10 @@ export default {
         onMounted(() => {
             const cyoMapStore = useCyoMapStore();
             //const el = document.querySelector('#mainContainer')
-            //cyoMapStore.$state._height = el.clientHeight
+            //cyoMapLib.store.$state._height = el.clientHeight
             setTimeout(()=> {
                 console.log('mainContainer', mainContainer._value.clientHeight)
-                cyoMapStore.$state._height = mainContainer._value.clientHeight
+                cyoMapLib.store.$state._height = mainContainer._value.clientHeight
             }, 2000)
         })
         const closeModal = () => {
@@ -390,13 +391,13 @@ export default {
             alert('Please set challenge and points.')
             return;
           }
-          cyoMapStore.setRouteData(id, 'challenges', chl.value, true);
+          cyoMapLib.store.setRouteData(id, 'challenges', chl.value, true);
 
           chl.value = {id: null, challenge: null, points: null};
           closeModal();
         }
         function goStep3() {
-            if (!cyoMapStore.$state.setupStopsOk) return;
+            if (!cyoMapLib.store.$state.setupStopsOk) return;
 
             const id = hunt.getCurrentId();
             const url = `/app/view/${id}/3`;
@@ -409,6 +410,8 @@ export default {
         }
 
         const id = hunt.getCurrentId();
+        //alert('e')
+        console.log('vyomapstore', cyoMapStore)
         return {
             goStep3, mainContainer, substep, goToMapView, id,
             cyoMapLib, cyoMapStore, hunt, challenges, getSrc, pickedChallenge,

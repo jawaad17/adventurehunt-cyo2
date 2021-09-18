@@ -10,6 +10,8 @@ import {routes} from './router/routes';
 import { createMiddleware } from './router/middleware';
 import { createRouter } from './router';
 import { createApp } from 'vue';
+import { useSsrSync } from '@/hooks/ssr-sync';
+
 let init;
 
 if (import.meta.env.VITE_STACK_MODE === 'spa') {
@@ -28,17 +30,23 @@ if (import.meta.env.VITE_STACK_MODE === 'spa') {
 init = viteSSR(
   App,
   { routes },
-  ({ app, router, isClient, url, initialState, initialRoute, request }) => {
-    console.log('where ', typeof createPinia)
+  async (ctx) => {
+    const { app, router, isClient, url, initialState, initialRoute, request } = ctx;
+    const ssrSync = useSsrSync();
+    ssrSync.set('_boo', 1)
+    ssrSync.set('_ctx', ctx);
+    //console.log('where ', typeof createPinia)
     const head = createHead()
     app.use(head)
     const pinia = createPinia()
     if (import.meta.env.SSR) {
+      initialState._ssr = true;
       initialState.pinia = pinia.state.value
       console.log('> ssr-vue ', request.url)
     } else {
       pinia.state.value = initialState.pinia
     }
+    ssrSync.set('pinia', pinia);
     app.use(pinia)
     app.component(ClientOnly.name, ClientOnly)
 
@@ -49,7 +57,8 @@ init = viteSSR(
     app.provide('initialState', initialState)
 
     //add middleware
-    createMiddleware({router, pinia, request});
+    ctx.pinia = pinia;
+    createMiddleware(ctx);
 
     // Before each route navigation we request the data needed for showing the page.
     router.beforeEach(async (to, from, next) => {

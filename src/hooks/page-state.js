@@ -1,12 +1,16 @@
 import { useContext } from 'vite-ssr'
 import { useRoute } from 'vue-router'
-import { inject, ref } from 'vue'
+import { ref } from 'vue'
 
 export { usePageState }
 
 async function usePageState (load) {
+    var ctx = useContext();
+    if (!ctx) {
+      ctx = {initialState: {}}
+    }
 
-    const { initialState } = useContext()
+    const { initialState } = ctx;
     const { name } = useRoute() // this is just a unique key
     const state = ref(initialState[name] || null)
   

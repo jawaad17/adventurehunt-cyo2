@@ -1,96 +1,20 @@
 //define the main cyo map here
-import { doFetch, $ax } from '@/hooks/utils';
-import { defineStore } from 'pinia'
+import { useAppUtils } from '@/hooks/app-utils';
 import { waitFor, viewport } from '@/hooks/helpers'
 import { useDebounceFn } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { useHunt } from '@/stores/hunt';
 import { watch } from 'vue';
-
+import { useCyoMapStore } from '@/stores/cyomap';
+import { createPinia } from 'pinia';
+const pinia = (import.meta.env.SSR) ? createPinia() : null;
 let mainMap = null;
 
-export const useCyoMapStore = defineStore('cyomapstore', {
-  state() {
-    return {
-      routes: {},
-      current: null,
-      focusedRoute: null,
-      setupStopsOk: false
-    }
-  },
-  getters: {
-    currentRoute (state) {
-      console.log('store currentRoute', state.current)
-      if (!state.current) {};
-
-      return state.routes[state.current];
-    }
-  },
-
-  actions: {
-    getCurrentRoute () {
-      const c = this.current;
-      console.log('getCurrentRoute', c, this.routes)
-      if (!c) return;
-      
-      return this.routes[c];
-    },
-    setRouteData (routeId, key, val, add) {
-      console.log('setRouteData', {routeId, key, val, add})
-      if (!add) {
-        this.routes[routeId][key] = val;
-      } else {
-        if (!this.routes[routeId][key]) this.routes[routeId][key] = [];
-        this.routes[routeId][key].push(val);
-      }
-    },
-    getRoutesTotal() {
-      return Object.keys(this.routes).length
-    },
-    reviewRoutes () {
-      const l = Object.keys(this.routes).length;
-      var r, ok, id;
-      if (l < 3) {
-        this.setupStopsOk = false;
-        return false;
-      }
-
-      console.log('>>reviewRoutes', l)
-      for (id in this.routes) {
-        r = this.routes[id];
-        ok = this.checkRouteIfOk(r);
-        if (!ok) {
-          console.log('checkRouteIfOk', r)
-          this.setupStopsOk = false;
-          return false;
-          break;
-        }
-      }
-      console.log('>>reviewRoutes<<', l)
-      this.setupStopsOk = true;
-      return true;
-    },
-
-    checkRouteIfOk (r) {
-      console.log('ddd', r)
-      var notOk = 0;
-      if (!r.clue || r.clue == '') notOk++;
-      if (r.nochallenge && r.nochallenge == true) {
-
-      } else {
-        if (r.challenges.length < 1) notOk++;
-      }
-      if (!r.address || r.address == '') notOk++;
-      
-      return (notOk > 0) ? false : true;
-      
-    }
-  }
-});
+const { $ax } = useAppUtils();
 
 class MapCreate {
   constructor () {
-    this.store = useCyoMapStore();
+    this.store = useCyoMapStore(pinia);
     this.stopmarkers = [];
     this.suggestmarkers = [];
     this.stoplines = [];
@@ -732,7 +656,7 @@ console.log('>>', this.huntStore.$state)
 
     if (this.suggestmarkers.length < 1) {
       var data = await this.getSuggestions(pos, dist);
-      console.log('sssss', data)
+      console.log('toggleSuggestions', data)
       if (data.data && data.status == 'success') {
         this.makeSuggestionMarkers(data.data);
       }
@@ -779,7 +703,7 @@ console.log('>>', this.huntStore.$state)
   makeSuggestionMarkers (data) {
     this.resetSuggestionMarkers();
     
-    console.log('ssss', data)
+    console.log('makeSuggestionMarkers', data)
   
     const suggs = []; var m, marker = getIcon('star-square', {
       fillColor: '#FF2E2E',

@@ -25,9 +25,8 @@
 </template>
 
 <script>
-import { ref, onBeforeMount, onMounted, onUnmounted, watch } from "vue";
-import logic from '@/hooks/app/wizard/step2';
-import { cyoMapLib, useCyoMapStore } from '@/hooks/app/map';
+import { ref, onMounted, onUnmounted, watch } from "vue";
+import { cyoMapLib } from '@/hooks/app/map';
 import { viewport } from '@/hooks/helpers';
 
 export default {
@@ -57,16 +56,6 @@ export default {
     onMounted(() => {
       setTimeout(() => {
         console.log('viewport', viewport())
-        /*var el = document.getElementById('#mapbox');
-        el.style.height = '200px'
-        const cyomapstore = useCyoMapStore();
-        console.log('mapDivRef', mapDivRef._value)
-        if (cyomapstore.$state._height && mapDivRef._value) {
-          mapDivRef._value.clientHeight = cyomapstore.$state._height
-          alert(cyomapstore.$state._height)
-          console.log('mapDivRef', mapDivRef._value)
-        }
-        */
       }, 3000)
       
       // key is is the .env file

@@ -86,24 +86,31 @@
   
 </template>
 <script>
-  import { $ax } from '@/hooks/utils';
+  import { useAppUtils } from '@/hooks/app-utils';
   import { useAuth } from '@/stores/auth';
+  import { usePageState } from '@/hooks/page-state';
+
   export default {
     async setup() {
+      const { $ax } = useAppUtils();
       const auth = useAuth();
       auth.initMe();
-      var resp, data;
-      try {
-        resp = await $ax.get('my_hunt/all');
-      } catch (e) {
-        console.log(e);
-      }
+      //var resp, data;
+      const data = await usePageState(async () => {
+          try {
+        var resp = await $ax.get('my_hunt/all');
+        } catch (e) {
+            console.log(e);
+        }
+        
+        if (resp && resp.data) {
+            return resp.data;
+            //console.log(`Dashboard data here`, data)
+        }
+        //return data
+      })
       
-      if (resp && resp.data) {
-        console.log(`data here`)
-        data = resp.data;
-      }
-      console.log('ddd', resp);
+      //console.log('ddd', resp);
       return {
         data, auth
       }

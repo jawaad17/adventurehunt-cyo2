@@ -1,5 +1,5 @@
 import { waitFor } from '@/hooks/helpers';
-import { doFetch, $ax } from '@/hooks/utils';
+import { useAppUtils } from '@/hooks/app-utils';
 import { defineStore } from 'pinia';
 
 const baseWizard = {
@@ -10,6 +10,8 @@ const baseWizard = {
   final: false,
   _sync: {}
 };
+
+const { $ax } = useAppUtils();
 
 export const useHunt = defineStore('hunt', {
   state () {
@@ -76,7 +78,7 @@ export const useHunt = defineStore('hunt', {
       const url = `my_hunt/view?race_id=${id}`;
       try {
         const { data } = await $ax.get(url);
-        console.log('sssssss', data)
+        console.log('call '+url, data)
         if (data.data && data.status == 'success') {
 
           if (!data.data.hunt.wizard) {

@@ -49,6 +49,7 @@ export const useAuth = defineStore('auth', {
     },
 
     getToken() {
+      if (!cookies) return null;
       return cookies.get(cookiename);
     },
     initCookie (request) {
