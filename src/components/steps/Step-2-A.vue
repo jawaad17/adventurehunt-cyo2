@@ -2,9 +2,7 @@
 <client-only>
 	<header class="bg-white border-b-4 border-light-gray">
         <div class="w-11/12 mx-auto py-2">
-        <a href="/">
-            <img alt="Vue logo" src="@/assets/logo.png" width="80" />
-            </a>
+        <a href="/"><img alt="Vue logo" src="@/assets/logo.png" width="80" /></a>
         </div>
     </header>
     <div v-show="substep == 'a'">

@@ -1,5 +1,6 @@
 //define the main cyo map here
 import { useAppUtils } from '@/hooks/app-utils';
+import { useSsrSync } from '@/hooks/ssr-sync';
 import { waitFor, viewport } from '@/hooks/helpers'
 import { useDebounceFn } from '@vueuse/core'
 import { nanoid } from 'nanoid'
@@ -7,7 +8,8 @@ import { useHunt } from '@/stores/hunt';
 import { watch } from 'vue';
 import { useCyoMapStore } from '@/stores/cyomap';
 import { createPinia } from 'pinia';
-const pinia = (import.meta.env.SSR) ? createPinia() : null;
+const ssrSyncData = useSsrSync().$data;
+const pinia = ssrSyncData.$ctx?.pinia || null;
 let mainMap = null;
 
 const { $ax } = useAppUtils();
