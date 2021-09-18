@@ -9,7 +9,7 @@ import { watch } from 'vue';
 import { useCyoMapStore } from '@/stores/cyomap';
 import { createPinia } from 'pinia';
 const ssrSyncData = useSsrSync().$data;
-const pinia = ssrSyncData.$ctx?.pinia || null;
+const pinia = (import.meta.env.SSR) ? createPinia() : null;
 let mainMap = null;
 
 const { $ax } = useAppUtils();
