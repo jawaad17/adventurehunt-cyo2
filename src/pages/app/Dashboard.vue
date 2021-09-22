@@ -64,9 +64,9 @@
                                 <td>{{hunt.players}}</td>
                                 <td>
                                     <div class="text-center">
-                                      <router-link :to="`/app/view/${hunt.id}`">
+                                      <a :href="`/app/view/${hunt.id}`">
                                             <i class="far fa-edit"></i>
-                                        </router-link>
+                                        </a>
                                     </div>
                                 </td>
                             </tr>
