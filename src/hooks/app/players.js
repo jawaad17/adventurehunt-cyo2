@@ -11,12 +11,14 @@ class Players {
   constructor () {
     this.huntStore = useHunt(pinia);
     this.store = reactive({players: []});
-    this.initPlayersFromHunt();
-    this.init();
+    setTimeout(() => {
+      this.init();
+    }, 600)
+
   }
 
   init () {
-
+    this.initPlayersFromHunt();
     if (this.store.players.length < 1) {
       for(var i=0; i < 3; i++) {
         this.store.players.push({firstname: '', lastname: '', email:''})
@@ -26,7 +28,7 @@ class Players {
 
   initPlayersFromHunt () {
     const players = this.huntStore.$state.currentHunt?.players;
-    console.log('ccc', this.huntStore.$state)
+    console.log('ccc', this.huntStore.$state.currentHunt?.players)
     var k, p;
     if (players) {
       players.forEach((p) => {
