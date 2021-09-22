@@ -29,12 +29,11 @@ class Players {
     console.log('ccc', this.huntStore.$state)
     var k, p;
     if (players) {
-      for (k in players) {
-        p = players[k];
+      players.forEach((p) => {
         if (p.email.indexOf('+bot') < 0 && p.order_info == null) {
           this.store.players.push({firstname: p.first_name, lastname: p.last_name, email: p.email})
         }
-      }
+      })
     }
   }
 
