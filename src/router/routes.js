@@ -28,7 +28,7 @@ export const routes = [
       {path: '', component: () => import('@/pages/app/Dashboard.vue')},
       {path: 'view/:id/:step?/:sub?', component: () => import('@/pages/app/View.vue')},
       {path: 'pars/:id?', component: () => import('@/pages/app/Pars.vue')},
-      {path: 'verify/:id/:tid/:sid', component: () => import('@/pages/app/Verify.vue')}
+      {path: 'verify/:id/:tid/:sid', component: () => import('@/pages/vapp/Verify.vue')}
       
     ]
   },
