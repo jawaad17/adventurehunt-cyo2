@@ -94,7 +94,7 @@ export default {
                 i++;
             });
             //console.log(d, ss, nstops)
-            return huntStore.syncWizardPicked({stops: nstops});
+            return huntStore.syncWizardPicked({stops: nstops, reorder: true});
         }
         function dragUp(d, ss) {
             sendStopsToApi();
