@@ -207,8 +207,15 @@ export default {
         const save = async () => {
             isLoading.value = true;
             const ok =  await playerLib.syncPlayers();
-            console.log('saving', ok)
+            
             isLoading.value = false;
+            const hunt = playerLib.huntStore.$state.currentHunt.hunt;
+            console.log('saving', ok, hunt)
+            const url = `/app/view/${hunt.race_id}/1?finalized=1`;
+            if (ok) {
+                //alert('Hunt details finalized.');
+                location.href = url;
+            }
 
         }
 

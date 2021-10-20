@@ -66,11 +66,11 @@ export default {
         const huntStore = useHunt();
         const router = useRouter();
         const tested = ref('')
-        function continueWizard() {
+        async function continueWizard() {
             if (!tested.value) {
                 return alert('Please confirm that you have fully tested the Hunt.')
             }
-            const ok = huntStore.syncWizardPicked({'testmode': false, 'confirmed': true});
+            const ok = await huntStore.syncWizardPicked({'testmode': false, 'confirmed': true});
             if (ok) {
                 const id = huntStore.getCurrentId();
                 const url = `/app/view/${id}/5`;
@@ -78,8 +78,16 @@ export default {
             }
 
         }
-        function testHunt () {
-            return huntStore.syncWizardPicked({'testmode': true}, ['stops']);
+        async function testHunt () {
+            const id = huntStore.getCurrentId();
+            const testMode = await huntStore.syncWizardPicked({'testmode': true}, ['stops']);
+            const url = `/app/view/${id}/1?testmode=1`;
+            console.log({testMode})
+            if (testMode) {
+                alert('Hunt details saved for testing.');
+                location.href = url;
+            }
+            //router.push(url);
         }
         return { 
             tested, continueWizard, testHunt

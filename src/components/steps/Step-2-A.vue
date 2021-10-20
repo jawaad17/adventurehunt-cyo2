@@ -63,6 +63,10 @@
                         <div>
                             <p class="text-sm">{{cyoMapLib.store.$state.focusedRoute.address}}</p>
                             <p class="text-sm">{{cyoMapLib.store.$state.focusedRoute.away}}</p>
+                               <p class="text-sm"><a href="javascript:;" @click="cyoMapLib.removeStopMarker(cyoMapLib.store.$state.focusedRoute.ctr - 1)"
+                                class=""><i class="fas fa-trash"></i> remove</a>
+                            </p>
+
                         </div>
                     </div>
                 </div>
@@ -127,10 +131,14 @@
                         </transition>
                     </Popover>
                     <div class="mt-5">
-                      <div v-for="chl in cyoMapLib.store.$state.focusedRoute.challenges" :key="chl.id" class="flex">
+                      <div v-for="(chl, cidx) in cyoMapLib.store.$state.focusedRoute.challenges" :key="chl.id" class="flex">
                         <p class="text-brand-red font-bold mr-5 flex-shrink-0 text-lg">1</p>
-                          <div><p class="text-lg font-medium">{{chl.challenge}}</p><p>
-                          <span class="text-medium-gray text-sm">{{chl.points}} points</span></p></div>
+                          <div><p class="text-lg font-medium">{{chl.challenge}}</p>
+                          <p>
+                          <span class="text-medium-gray text-sm">{{chl.points}} points</span>
+                          <a href="javascript:;" @click="removeChallenge(cyoMapLib.store.$state.focusedRoute.id, cidx)"
+                                class=""><i class="fas fa-trash"></i> remove</a>
+                          </p></div>
                         </div>
                     
                     </div>
@@ -139,7 +147,16 @@
                 <div class="py-3 mt-auto text-center">
                     <button type="button" 
                     
-                        @click="cyoMapLib.store.setRouteData(cyoMapLib.store.$state.focusedRoute.id, 'nochallenge', !cyoMapLib.store.$state.focusedRoute?.nochallenge)" class="btn-transparent text-sm">Enable/Disable challenges this stop</button>
+                        @click="cyoMapLib.store.setRouteData(cyoMapLib.store.$state.focusedRoute.id, 'nochallenge', !cyoMapLib.store.$state.focusedRoute?.nochallenge)"
+                         class="btn-transparent text-sm">
+                         <span v-if="cyoMapLib.store.$state.focusedRoute?.nochallenge">
+                             Enable
+                         </span>
+                         <span v-else>
+                             Disable
+                         </span>
+                         challenges this stop
+                         </button>
                 </div>
 
                 <div class="py-3 mt-auto text-center" :class="{'hidden': !cyoMapLib.store.$state.setupStopsOk}">
@@ -226,7 +243,7 @@
                         
                         class="flex items-center border border-light-gray px-5 py-3 rounded">
                         <div class="mr-5">
-                            <img :src="`/images/custom.svg`" alt="" class="hidden">
+                            <img :src="`/images/custom.svg`" alt="">
                             </div>
                         <p class=" text-lg font-semibold tracking-tighter"
                             :class="{'text-brand-red': (pickedChallenge == 'custom'), 'text-dark-gray': (pickedChallenge != 'custom')}"
@@ -394,6 +411,11 @@ export default {
           chl.value = {id: null, challenge: null, points: null};
           closeModal();
         }
+
+        function removeChallenge(sId, cIdx) {
+            console.log({sId, cIdx})
+            cyoMapLib.store.removeRouteChallenge(sId, cIdx);
+        }
         function goStep3() {
             if (!cyoMapLib.store.$state.setupStopsOk) return;
 
@@ -416,7 +438,7 @@ export default {
             isOpen,
             closeModal,
             openModal,
-            setChallenge, setChallengeCustom, setChallengePoint, addChallenge
+            setChallenge, setChallengeCustom, setChallengePoint, addChallenge, removeChallenge
         }
     },
 }

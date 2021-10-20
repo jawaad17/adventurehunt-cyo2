@@ -34,6 +34,12 @@ export const useCyoMapStore = defineStore('cyomapstore', {
         this.routes[routeId][key].push(val);
       }
     },
+    removeRouteChallenge (routeId, cidx) {
+      if (this.routes[routeId] && this.routes[routeId].challenges && this.routes[routeId].challenges[cidx]) {
+        this.routes[routeId].challenges.splice(cidx, 1);
+      }
+      
+    },
     getRoutesTotal() {
       return Object.keys(this.routes).length
     },
