@@ -135,9 +135,9 @@
                         <p class="text-brand-red font-bold mr-5 flex-shrink-0 text-lg">1</p>
                           <div><p class="text-lg font-medium">{{chl.challenge}}</p>
                           <p>
-                          <span class="text-medium-gray text-sm">{{chl.points}} points</span>
-                          <a href="javascript:;" @click="removeChallenge(cyoMapLib.store.$state.focusedRoute.id, cidx)"
-                                class=""><i class="fas fa-trash"></i> remove</a>
+                          <span class="text-medium-gray text-sm">{{chl.points}} points</span>&nbsp;&nbsp;&nbsp;
+                          <a href="javascript:;" title="remove this challenge" @click="removeChallenge(cyoMapLib.store.$state.focusedRoute.id, cidx)"
+                                class="text-medium-gray text-sm" style=""><i class="fas fa-trash"></i> remove</a>
                           </p></div>
                         </div>
                     
