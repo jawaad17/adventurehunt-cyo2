@@ -64,8 +64,28 @@
                                 <td>{{hunt.players}}</td>
                                 <td>
                                     <div class="text-center">
-                                      <a :href="`/app/view/${hunt.id}`">
+                                      <a :href="`/app/view/${hunt.id}`" v-if="hunt.cyo_status !== 'testmode' && hunt.cyo_status !== 'steps_completed' ">
                                             <i class="far fa-edit"></i>
+                                        </a>
+                                        <a :href="`/app/view/${hunt.id}/1?mode=test`" v-if="hunt.cyo_status == 'testmode' ">
+                                            <i class="far fa-edit"></i>
+                                        </a>
+                                        <a 
+                                            title="Update Hunt Details"
+                                            class="ml-3"
+                                            :href="`/app/view/${hunt.id}/1?mode=final`" v-if="hunt.cyo_status == 'steps_completed' ">
+                                            <i class="far fa-edit"></i>
+                                        </a>&nbsp;&nbsp;
+                                        <a 
+                                           title="View Hunt Map and Stops"
+                                            :href="`/app/view/${hunt.id}/2/b?mode=final`" v-if="hunt.cyo_status == 'steps_completed' ">
+                                            <i class="far fa-map"></i>
+                                        </a>&nbsp;&nbsp;
+
+                                        <a 
+                                           title="View Hunt Members"
+                                            :href="`/app/view/${hunt.id}/5?mode=final`" v-if="hunt.cyo_status == 'steps_completed' ">
+                                            <i class="far fa-user"></i>
                                         </a>
                                     </div>
                                 </td>
@@ -81,6 +101,9 @@
         <p class="copyright">
             Copyright 2021. Adventure Hunt. All Rights Reserved.
         </p>
+        <pre style="display:none;">
+            {{JSON.stringify(data, null, 2)}}
+        </pre>
     </div>
 </client-only>
   
@@ -104,8 +127,9 @@
         }
         
         if (resp && resp.data) {
-            return resp.data;
             //console.log(`Dashboard data here`, data)
+            return resp.data;
+
         }
         //return data
       })
