@@ -545,7 +545,11 @@ console.log('>>', this.huntStore.$state)
       suppressMarkers: true,
       preserveViewport: true,
       suppressInfoWindows: true,
-      polylineOptions: {strokeColor: this.directionlineColor }
+      polylineOptions: {
+        strokeColor: this.directionlineColor,
+        strokeOpacity: 0.00001,
+        strokeWeight: 0
+      }
     };
     const directionsRenderer = new this.gmap.DirectionsRenderer(dopts);
     const directionsService = new this.gmap.DirectionsService();
