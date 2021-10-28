@@ -57,6 +57,8 @@ class MapCreate {
     
     this.huntStore = useHunt();
     this.currentHunt = this.huntStore.$state.currentHunt;
+
+    this.huntStatus = this.currentHunt?.hunt?.my_status;
 console.log('>>', this.huntStore.$state)
     var zip = this.currentHunt.hunt?.cyo_location;
     
@@ -129,7 +131,7 @@ console.log('>>', this.huntStore.$state)
         var rGood = self.store.reviewRoutes();
         self.store.$state.setupStopsOk = rGood;
         this.huntStore.wsave_stopsKv(this.store.$state.routes);
-        this.huntStore.syncWizard();
+        this.huntStore.syncWizard('mapSync');
         console.log('watch', rGood, self.store.$state.setupStopsOk, self.store.$state.routes)
       } else {
         console.log('~> Could be initial route sync, will not watch')
@@ -281,6 +283,8 @@ console.log('>>', this.huntStore.$state)
     console.log('addStopMarker', pos, routeData)
     const ctr = this.stopmarkers.length + 1;
     const id = 'm:' + nanoid(8);
+    var drg = true;
+    if ($cyoMapLib.huntStatus == 'steps_completed') drg = false;
     var stop = {
       id,
       position: pos,
@@ -289,7 +293,7 @@ console.log('>>', this.huntStore.$state)
       label: `${ctr}`,
       map: this.map,
       clickable: true,
-      draggable: true,
+      draggable: drg,
       address: '',
       meta: {},
     };
@@ -402,14 +406,18 @@ console.log('>>', this.huntStore.$state)
     if (marker.away && marker.away != '') {
       $cyoMapLib.store.$state.focusedRoute.away = marker.away
     }
-    if (marker.away == undefined) marker.away = '';
+    if (marker.away == undefined) marker.away = ''; 
+    var removeBtn = `       <p class="bottom-action"><a href="javascript:;" onclick="$cyoMapLib.removeStopMarker(${marker.index})" class="btn btn-primary mini del"><i class="fas fa-trash"></i> remove</a></p>
+    `;
+    if ($cyoMapLib.huntStatus == 'steps_completed') {
+      removeBtn = '';
+    }
     var content = `
       <div class="stop-marker-box map-info-box" data-index="${marker.index}">
         <p><b>Stop ${marker.ctr}</b></p>
         <p>${marker.address}</p>
         <p>${marker.away}</p>
-        <p class="bottom-action"><a href="javascript:;" onclick="$cyoMapLib.removeStopMarker(${marker.index})" class="btn btn-primary mini del"><i class="fas fa-trash"></i> remove</a></p>
-      </div>
+       </div>
       `;
 
     this.stopInfoWindow.setContent(content);
@@ -446,7 +454,7 @@ console.log('>>', this.huntStore.$state)
       this.store.$state.routes = {};
       this.huntStore.$state.focusedRoute = {};
       this.huntStore.wsave_stopsKv({reset: true});
-      this.huntStore.syncWizard();
+      this.huntStore.syncWizard('mapSync');
     } else {
       if(this.stopmarkers[index - 1]) {
         this.setCurrent(this.stopmarkers[index - 1]);

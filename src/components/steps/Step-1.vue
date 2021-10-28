@@ -133,7 +133,13 @@
                 </div>
 
                 <div class="mt-5 text-right">
-                    <button type="submit" class="btn btn-primary">Next <i class="fas fa-arrow-right ml-5"></i></button>
+                    <Btn v-if="huntData.my_status == 'steps_completed'" 
+                        :isLoading="isLoading" 
+                        type="submit" class="btn btn-primary">Save Hunt Details <i class="fas fa-save ml-5"></i></Btn>
+
+                    <Btn v-else type="submit" 
+                        :isLoading="isLoading" 
+                        class="btn btn-primary">Next <i class="fas fa-arrow-right ml-5"></i></Btn>
                 </div>
             </div>
 
@@ -148,10 +154,12 @@
 </template>
 
 <script>
+import Btn from '@/components/Btn.vue'
 import { ref, watch } from 'vue'
 import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption, } from '@headlessui/vue'
 import { Field, useForm } from 'vee-validate'
 import { useHunt } from '@/stores/hunt';
+import { waitFor } from '@/hooks/helpers';
 import SideBar from '@/components/steps/SideBar.vue';
 import HeaderLogo from '@/components/steps/HeaderLogo.vue';
 import logic from '@/hooks/app/wizard/step1';
@@ -161,6 +169,7 @@ import { useRouter } from 'vue-router';
 export default {
 
   components: {
+      Btn,
     HeaderLogo,
     SideBar,
     Popover, 
@@ -175,7 +184,7 @@ export default {
   setup() {
     const hunt = useHunt();
     const router = useRouter();
-    
+    const isLoading = ref(false);
     //console.log('eee', hunt.getCurrentId(), hunt.$state.currentHunt.hunt.race_id);
     const challengeVerification = ref('honor');
 
@@ -190,19 +199,25 @@ export default {
     console.log('huntData', huntData.my_status)
 
     const onSubmit = handleSubmit(async (data) => {
-      const id = hunt.getCurrentId();
-      const url = `/app/view/${id}/2/a`;
-      data.huntVerificationType = challengeVerification.value;
-      const ok = await logic.process(data);
-      console.log(ok)
-      if (ok) {
-        //redirect to step2-a
-        router.push(url);
-      }
+        isLoading.value = true;
+        const id = hunt.getCurrentId();
+        var url = `/app/view/${id}/2/a`;
+        data.huntVerificationType = challengeVerification.value;
+        const ok = await logic.process(data, huntData.my_status);
+        await waitFor(600);
+        if (huntData.my_status == 'steps_completed') {
+            url = '/app';
+        }
+        console.log(ok)
+        isLoading.value = false;
+        if (ok) {
+            //redirect to step2-a
+            router.push(url);
+        }
     })
 
     return {
-        huntData,
+        huntData, isLoading,
         challengeVerification,
         onSubmit
     }

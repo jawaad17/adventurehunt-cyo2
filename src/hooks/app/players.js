@@ -50,7 +50,7 @@ class Players {
   async syncPlayers () {
     const playersObj = this.createPlayersObj();
     this.huntStore.wsave_players(playersObj);
-    return await this.huntStore.syncWizardPicked({players: playersObj});
+    return await this.huntStore.syncWizardPicked({players: playersObj, via: 'syncPlayers'});
   }
 
   check (idx) {

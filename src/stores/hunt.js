@@ -106,11 +106,22 @@ export const useHunt = defineStore('hunt', {
       await this.initChallenges();
     },
 
-    async syncWizard() {
+    async syncWizard(via) {
       var post = this.wizard;
       if(!post.race_id) {
         post.race_id = this.getCurrentId();
       }
+      if (via) {
+        post.via = via;
+        if (via == 'mapSync') {
+          var status = this.currentHunt.hunt.my_status;
+          if (status == 'steps_completed') {
+            console.log('>>> no sync for finalized hunt')
+            return;
+          }
+        }
+      }
+      
       console.log('~> syncing wizard to api', post.race_id, post)
       
       if (!post.race_id) {

@@ -37,7 +37,13 @@ export default {
     //prepare step1 data for sending to API via wsave_info 
     //console.log('process', huntStore.$state.currentHunt.hunt.race_id, data);
     const raceId = huntStore.$state.currentHunt.hunt.race_id;
-    var post = {race_id: raceId};
+    const status = huntStore.$state.currentHunt.hunt.my_status;
+    var post = {race_id: raceId, via: 'syncInfo'};
+
+    if (status == 'steps_completed') {
+      post.is_finalized = true;
+    }
+
     var fld, k;
     for (fld in fmap) {
       k = fmap[fld];

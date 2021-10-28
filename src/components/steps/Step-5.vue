@@ -166,7 +166,12 @@
                 </div>
 
                 <div class="mt-5 text-right">
-                    <Btn type="button" :isLoading="isLoading" @click="save" class="btn btn-primary">Save and Finalize Hunt</Btn>
+                    <Btn type="button" :isLoading="isLoading" @click="save" class="btn btn-primary">
+                        <span v-if="huntIsFinalized">Save Hunt Members</span>
+                        <span v-else>Save and Finalize Hunt</span>
+
+
+                        </Btn>
                 </div>
             </div>
         </div>
@@ -204,6 +209,9 @@ export default {
         const showUpload = ref(false);
 
         const isLoading = ref(false);
+        const hunt = playerLib.huntStore.$state.currentHunt.hunt;
+        const huntIsFinalized = (hunt.my_status == 'steps_completed') ? true : false;
+
         const save = async () => {
             isLoading.value = true;
             const ok =  await playerLib.syncPlayers();
@@ -220,7 +228,7 @@ export default {
         }
 
         return { 
-            playerLib, showUpload, save, isLoading
+            playerLib, showUpload, save, isLoading, huntIsFinalized
         }
     },
 }

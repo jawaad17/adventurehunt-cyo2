@@ -42,7 +42,7 @@
                 </div>
 
                 <div class="mt-5 flex justify-between">
-                    <button type="button" class="btn-link hidden">+ Add New Route</button>
+                    <a :href="`/app/view/${id}/2/b`" class="btn-link btn">&laquo; Back</a>
                     <a href="javascript:;" class="btn btn-primary" @click="goToStep4()">Create Route and Go to Next Step</a>
                 </div>
             </div>
@@ -83,6 +83,8 @@ export default {
         const huntStore = useHunt();
         const router = useRouter();
         console.log('hunt is ', huntStore.$state)
+        
+
         var stops = ref([...[], ...huntStore.$state.wizard.stops])
 
         function sendStopsToApi () {
@@ -108,9 +110,16 @@ export default {
             const url = `/app/view/${id}/4`;
             router.push(url);
         }
+        const id = huntStore.getCurrentId();
+
+        const huntStatus = huntStore.$state.currentHunt?.hunt.my_status;
+
+        if (huntStatus == 'steps_completed') {
+            location.href = `/app/view/${id}/2/b`;
+        }
 
         return { 
-            huntStore, stops, dragUp, goToStep4
+            huntStore, stops, dragUp, goToStep4, id
         }
     },
 }

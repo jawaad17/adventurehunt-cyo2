@@ -9,7 +9,39 @@
         <Step2Welcome :id="id" />
     </div>
     <div v-show="substep == 'b' " class="w-full wrapper" id="mainContainer" ref="mainContainer" style="border: 0px solid red;">
-        <div class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col">
+        <div v-if="huntStatus == 'steps_completed' " class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col viewmode">
+        <h2 class="font-bold text-2xl"> <i class="far fa-map" style="opacity: 0.4"></i>&nbsp;&nbsp; {{huntData.title}}</h2>
+            <div class="divide-gray-400"
+            v-for="stop in huntData.wizard.stops" :key="stop.id">
+
+                
+
+                <div class="flex py-5">
+                        <div class="loc-number">{{stop.index + 1}}</div>
+                        <div>
+                            <h2 class="font-semibold">{{stop.title}}</h2>
+                            <p class="text-sm">{{stop.address}}</p>
+                            
+                            <p>
+                                <span v-for="ch in stop.challenges" :key="ch.challenge"
+                                    class="inline-flex items-center justify-center px-2 py-1 ml-3 text-xs font-normal leading-none text-white bg-red rounded"
+                                >
+                                    {{ch.challenge}} | {{ch.points}}
+                                </span>
+
+                                <span v-if="stop.nochallenge == true"
+                            class="inline-flex items-center justify-center px-2 py-1 ml-3 text-xs font-normal leading-none text-white bg-red bg-opacity-70	 rounded"
+                            >no challenges</span>
+                            </p>
+                            
+                        </div>
+                        
+                    
+                 </div>       
+
+            </div>
+        </div>
+        <div v-else class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col editmode">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
             <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapLib.store.$state.focusedRoute">
                         <select @change="cyoMapLib.selectStop($event.target.value, $event); " class="float-right h-10 absolute -mt-1 right-5">
@@ -430,10 +462,13 @@ export default {
         }
 
         const id = hunt.getCurrentId();
+        const huntData = hunt.$state?.currentHunt?.hunt || {};
+        const huntStatus = huntData.my_status || null;
+
         //alert('e')
-        console.log('vyomapstore', cyoMapStore)
+        console.log('vyomapstore', cyoMapStore, huntStatus, huntData)
         return {
-            goStep3, mainContainer, substep, goToMapView, id,
+            goStep3, mainContainer, substep, goToMapView, id, huntStatus, huntData,
             cyoMapLib, cyoMapStore, hunt, challenges, getSrc, pickedChallenge,
             isOpen,
             closeModal,
