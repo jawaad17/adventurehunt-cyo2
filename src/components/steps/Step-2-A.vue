@@ -191,10 +191,16 @@
                          </button>
                 </div>
 
-                <div class="py-3 mt-auto text-center" :class="{'hidden': !cyoMapLib.store.$state.setupStopsOk}">
+                <div class="py-3 mt-auto text-center">
                     <hr class="py-3" />
+                    <a :href="`/app/view/${id}/1`" class="btn-link btn">&laquo; Back</a>&nbsp;&nbsp;
                     <button type="button" @click="goStep3"
-                     class="btn btn-primary text-sm">Setup Hunt Route <i class="fas fa-arrow-right ml-5"></i></button>
+                        :disabled="!cyoMapLib.store.$state.setupStopsOk"
+                     :class="{
+                         'disabled': !cyoMapLib.store.$state.setupStopsOk, 
+                         'btn-primary': cyoMapLib.store.$state.setupStopsOk
+                         }"
+                     class="btn text-sm">Setup Hunt Route <i class="fas fa-arrow-right ml-5"></i></button>
                 </div>
             </form>
 

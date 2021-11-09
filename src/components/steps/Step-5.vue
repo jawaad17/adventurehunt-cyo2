@@ -10,7 +10,9 @@
                         <div class="step-line" style="height: 80%;"></div>
                         <li class="active">
                             <Popover class="relative">
-                            <h3>Add Your Hunt (event) Info<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                            <h3>
+                                <a :href="baseurl + '1'">Update Your Hunt (event) Info</a>
+                                <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                             <transition
                                 enter-active-class="transition duration-200 ease-out"
@@ -29,7 +31,9 @@
 
                         <li class="active">
                             <Popover class="relative">
-                            <h3>Setup Your Stops & Clues<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                            <h3>
+                                <a :href="baseurl + '2/b'">View Hunt Stops & Clues</a>
+                                <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                             <transition
                                 enter-active-class="transition duration-200 ease-out"
@@ -48,7 +52,9 @@
 
                         <li class="active">
                             <Popover class="relative">
-                            <h3>Add Your Challenges<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                            <h3>
+                                <a :href="baseurl + '2/b'">View Stop Challenges</a>
+                                <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                             <transition
                                 enter-active-class="transition duration-200 ease-out"
@@ -226,9 +232,10 @@ export default {
             }
 
         }
-
+        const baseurl = `/app/view/${hunt.race_id}/`;
         return { 
-            playerLib, showUpload, save, isLoading, huntIsFinalized
+            playerLib, showUpload, save, isLoading, huntIsFinalized,
+            baseurl
         }
     },
 }

@@ -3,7 +3,10 @@
       <ul>
           <li :class="setActive(1, step)">
               <Popover class="relative">
-              <h3>Add Your Hunt (event) Info<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+              <h3>
+                  <a v-if="testmode" :href="baseurl + '1'">Add Your Hunt (event) Info</a>
+                  <a v-else :href="baseurl + '1'">Update Your Hunt (event) Info</a>
+                  <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
               <transition
                   enter-active-class="transition duration-200 ease-out"
@@ -22,7 +25,10 @@
 
           <li  :class="setActive(2, step)">
               <Popover class="relative">
-              <h3>Setup Your Stops, Clues & Challenges<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+              <h3>
+                  <a v-if="testmode" :href="baseurl + '2/b'">Setup Your Stops, Clues & Challenges</a>
+                  <a v-else :href="baseurl + '2/b'">View Stops, Clues & Challenges</a>
+              <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
               <transition
                   enter-active-class="transition duration-200 ease-out"
@@ -41,7 +47,10 @@
 
           <li :class="setActive(3, step)">
               <Popover class="relative">
-              <h3>Add Your Challenges<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+              <h3>
+                  <a v-if="testmode" :href="baseurl + '2/b'">Add Your Challenges</a>
+                  <a v-else :href="baseurl + '2/b'">View Stop Challenges</a>
+                  <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
               <transition
                   enter-active-class="transition duration-200 ease-out"
@@ -60,7 +69,10 @@
 
           <li  :class="setActive(4, step)">
               <Popover class="relative">
-              <h3>Test Your Hunt<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+              <h3>
+                  <a v-if="testmode" :href="baseurl + '4'">Test Your Hunt</a>
+                  <span v-else >Test Your Hunt</span>
+                  <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
               <transition
                   enter-active-class="transition duration-200 ease-out"
@@ -79,7 +91,11 @@
 
           <li  :class="setActive(5, step)">
               <Popover class="relative">
-              <h3>Add Your Group Members<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+              <h3>
+                  <span v-if="testmode" >Add Your Group Members</span>
+                  <a v-else :href="baseurl + '5'">Add Your Group Members</a>
+                  
+                  <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
               <transition
                   enter-active-class="transition duration-200 ease-out"
@@ -101,6 +117,7 @@
 <script>
 import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption, } from '@headlessui/vue'
 import { useRouteParams } from '@/hooks/route-params';
+import { useHunt } from '@/stores/hunt';
 
 export default {
   components: { 
@@ -113,12 +130,23 @@ export default {
   },
   setup() {
     const step = useRouteParams('step');
+    const huntStore = useHunt();
     const setActive = (s, step) => {
       if (step >= s) return 'active';
       return '';
     }
+    const id = huntStore.getCurrentId();
+    var baseurl = `/app/view/${id}/`;
+    var testmode;
+    const huntStatus = huntStore.$state.currentHunt?.hunt.my_status;
+    if (huntStatus !== 'steps_completed') {
+        testmode = true;
+    } else {
+        //baseurl = `/?_=`;
+        testmode = false;
+    }
     return {
-      step, setActive
+      step, setActive, testmode, id, baseurl
     }
   }
 }
