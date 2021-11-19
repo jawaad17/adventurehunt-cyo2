@@ -187,7 +187,7 @@
                          <span v-else>
                              Disable
                          </span>
-                         challenges this stop
+                         challenges for this stop
                          </button>
                 </div>
 
