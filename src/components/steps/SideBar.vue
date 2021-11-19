@@ -1,7 +1,7 @@
 <template>
     <div class="steps">
       <ul>
-          <li :class="setActive(1, step)">
+          <li style="cursor: pointer;" @click="clickLi(1)" :class="setActive(1, step)">
               <Popover class="relative">
               <h3>
                   <a v-if="testmode" :href="baseurl + '1'">Add Your Hunt (event) Info</a>
@@ -23,7 +23,7 @@
               </Popover>
           </li>
 
-          <li  :class="setActive(2, step)">
+          <li style="cursor: pointer;"  @click="clickLi('2/b')" :class="setActive(2, step)">
               <Popover class="relative">
               <h3>
                   <a v-if="testmode" :href="baseurl + '2/b'">Setup Your Stops, Clues & Challenges</a>
@@ -45,7 +45,7 @@
               </Popover>
           </li>
 
-          <li :class="setActive(3, step)">
+          <li style="cursor: pointer;" @click="clickLi('2/b')" :class="setActive(3, step)">
               <Popover class="relative">
               <h3>
                   <a v-if="testmode" :href="baseurl + '2/b'">Add Your Challenges</a>
@@ -67,7 +67,7 @@
               </Popover>
           </li>
 
-          <li  :class="setActive(4, step)">
+          <li  style="cursor: pointer;" @click="clickLi(4, 'testmode-only')"  :class="setActive(4, step)">
               <Popover class="relative">
               <h3>
                   <a v-if="testmode" :href="baseurl + '4'">Test Your Hunt</a>
@@ -89,7 +89,7 @@
               </Popover>
           </li>
 
-          <li  :class="setActive(5, step)">
+          <li style="cursor: pointer;" @click="clickLi(5, 'final-only')" :class="setActive(5, step)">
               <Popover class="relative">
               <h3>
                   <span v-if="testmode" >Add Your Group Members</span>
@@ -131,13 +131,10 @@ export default {
   setup() {
     const step = useRouteParams('step');
     const huntStore = useHunt();
-    const setActive = (s, step) => {
-      if (step >= s) return 'active';
-      return '';
-    }
     const id = huntStore.getCurrentId();
     var baseurl = `/app/view/${id}/`;
     var testmode;
+
     const huntStatus = huntStore.$state.currentHunt?.hunt.my_status;
     if (huntStatus !== 'steps_completed') {
         testmode = true;
@@ -145,8 +142,22 @@ export default {
         //baseurl = `/?_=`;
         testmode = false;
     }
+
+    const clickLi = (s, str) => {
+        if (str && str == 'final-only' && testmode == true) return;
+         if (str && str == 'testmode-only' && testmode == false) return;
+        
+        location.href = baseurl + s;
+    }
+
+    const setActive = (s, step, str) => {
+       
+      if (step >= s) return 'active';
+      return '';
+    }
+
     return {
-      step, setActive, testmode, id, baseurl
+      step, setActive, testmode, id, baseurl, clickLi
     }
   }
 }
