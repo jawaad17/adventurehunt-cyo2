@@ -12,7 +12,7 @@
                         <img src="@/assets/images/icon-list.svg" alt="">
                     </router-link>
                 </li>
-                <li>
+                <li style="display:none;">
                     <a href="#">
                         <img src="@/assets/images/icon-faq.svg" alt="">
                     </a>
