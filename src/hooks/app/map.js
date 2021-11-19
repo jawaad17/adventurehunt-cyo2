@@ -584,7 +584,7 @@ console.log('>>', this.huntStore.$state)
         mEnd.away = mEnd.awayData.distance.text 
                     + ' away from Stop ' 
                     + (mEnd.ctr - 1) 
-                    + ' (' + mEnd.awayData.duration.text + ')'
+                    + ' (' + mEnd.awayData.duration.text + ' driving time)'
         if (mEnd.id == this.store.$state.focusedRoute.id) {
             this.store.$state.focusedRoute.away = mEnd.away;
             this.store.$state.focusedRoute.awayData = mEnd.awayData;
