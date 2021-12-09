@@ -156,7 +156,7 @@
                                     <li>Add Your Own!</li>
                                     <li>You may set lower points for easier challenge or</li>
                                     <li>Set higher value to those challenges you most want to be completed</li>
-                                    <li>Total of 3 Challenges Points per stop will be needed to move on.</li>
+                                    <li style="display:none;">Total of 3 Challenges Points per stop will be needed to move on.</li>
                                     <li>Not every stop has to include challenges, we recommend about ⅔ of your stops to have challenges.</li>
                                 </ul>
                             </PopoverPanel>
