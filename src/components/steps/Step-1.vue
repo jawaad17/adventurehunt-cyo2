@@ -50,7 +50,7 @@
 
                             <div class="w-full lg:w-1/2">
                                 <div class="form-group">
-                                    <label for="huntLocation">Allow location reading or enter Zip code of event</label>
+                                    <label for="huntLocation">Enter Zip code of event</label>
                                     <Field type="text" name="huntLocation" class="form-control" />
                                 </div>
                             </div>
