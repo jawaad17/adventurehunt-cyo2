@@ -32,11 +32,47 @@
 
                             <div class="w-full lg:w-1/2">
                                 <div class="form-group">
-                                    <label for="huntDate">Set your event start date & time</label>
-                                    <Field type="date" name="huntDate" class="form-control" />
-                                    <small>You can change this later</small>
+                                    <label style="display:block;" for="huntDate">Set your event start date & time</label>
+                                    <Field type="date" name="huntDate" class="form-control" style="width:38%;" />&nbsp;
+                                    <Field as="select" name="huntDate_h" class="form-control" style="width:17%; font-size: 0.96em;">
+                                        <option value=""></option>
+                                        <option value="01">01</option>
+                                        <option value="02">02</option>
+                                        <option value="03">03</option>
+                                        <option value="04">04</option>
+                                        <option value="05">05</option>
+                                        <option value="06">06</option>
+                                        <option value="07">07</option>
+                                        <option value="08">08</option>
+                                        <option value="09">09</option>
+                                        <option value="10">10</option>
+                                        <option value="11">11</option>
+                                        <option value="12">12</option>
+                                    </Field> : 
+                                    <Field as="select"  name="huntDate_m" class="form-control" style="width:17%;  font-size: 0.96em;">
+                                        <option value=""></option>
+                                        <option value="00">00</option>
+                                        <option value="05">05</option>
+                                        <option value="10">10</option>
+                                        <option value="15">15</option>
+                                        <option value="20">20</option>
+                                        <option value="25">25</option>
+                                        <option value="30">30</option>
+                                        <option value="35">35</option>
+                                        <option value="40">40</option>
+                                        <option value="45">45</option>
+                                        <option value="50">50</option>
+                                        <option value="55">55</option>
+                                    </Field>&nbsp;
+                                    <Field as="select"  name="huntDate_a" class="form-control" style="width:17%; font-size: 0.96em;">
+                                        <option value=""></option>
+                                        <option value="AM">AM</option>
+                                        <option value="PM">PM</option>
+                                    </Field>
+                                    <small style="display:block;">You can change this later</small>
                                 </div>
                             </div>
+                            
                         </div>
 
                         <div class="flex flex-col lg:flex-row gap-8 mb-5">
@@ -203,7 +239,10 @@ export default {
         const id = hunt.getCurrentId();
         var url = `/app/view/${id}/2/a`;
         data.huntVerificationType = challengeVerification.value;
-        const ok = await logic.process(data, huntData.my_status);
+        //const ok = 
+        await logic.process(data, huntData.my_status);
+        var ok = false;
+        console.log('wwwww', data);
         await waitFor(600);
         if (huntData.my_status == 'steps_completed') {
             url = '/app';

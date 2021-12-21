@@ -7,14 +7,30 @@ const fmap = {
   cyo_location: 'huntLocation',
   cyo_vemail: 'huntVerificationEmail',
   cyo_vtype: 'huntVerificationType',
-  race_id: 'huntId'
+  race_id: 'huntId',
+  startdateh: 'huntDate_h',
+  startdatem: 'huntDate_m',
+  startdatea: 'huntDate_a',
 }
 
 function transformHuntData (h) {
   if (h.startdate) {
     h.startdate = h.startdate.split(' ')[0];
   }
-
+  if (h.startdate2) {
+    
+    var st = h.startdate2.split(' ');
+    h.startdatea = st[2] || '';
+    if (st[1]) {
+      var hm = st[1].split(':');
+      h.startdateh = hm[0];
+      h.startdatem = hm[1];
+    } else {
+      h.startdateh = '';
+      h.startdatem = '';
+    }
+    
+  }
   return h;
 }
 
@@ -29,6 +45,7 @@ export default {
       k = fmap[fld];
       if ($h[fld]) init[k] = $h[fld];
     }
+    console.log('inval', init)
     return init;
   },
   
