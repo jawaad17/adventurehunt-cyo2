@@ -239,15 +239,14 @@ export default {
         const id = hunt.getCurrentId();
         var url = `/app/view/${id}/2/a`;
         data.huntVerificationType = challengeVerification.value;
-        //const ok = 
-        await logic.process(data, huntData.my_status);
-        var ok = false;
-        console.log('wwwww', data);
+        const ok = await logic.process(data, huntData.my_status);
+        
+        //console.log('wwwww', data);
         await waitFor(600);
         if (huntData.my_status == 'steps_completed') {
             url = '/app';
         }
-        console.log(ok)
+        //console.log(ok)
         isLoading.value = false;
         if (ok) {
             //redirect to step2-a
