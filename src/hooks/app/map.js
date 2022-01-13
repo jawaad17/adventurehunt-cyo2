@@ -68,6 +68,7 @@ console.log('>>', this.huntStore.$state)
 
     this.map = mainMap;
     this.map.controls[google.maps.ControlPosition.TOP_LEFT].push(document.getElementById('map-suggest'));
+    this.map.controls[google.maps.ControlPosition.TOP_RIGHT].push(document.getElementById('map-fit'));
 
     var center;
     if (zip) {
@@ -117,6 +118,8 @@ console.log('>>', this.huntStore.$state)
           this.gmap.fitBounds(bounds);
       }
   }*/
+
+
 
   async initRouteWatcher () {
     //use this to set this.store.$state.setupStopsOk 
@@ -653,6 +656,18 @@ console.log('>>', this.huntStore.$state)
     }
     
     console.log('getSuggestion', d);
+  }
+
+  fitAllStops() {
+    var bounds = new this.gmap.LatLngBounds();
+    console.log('fitAllStops', this.stopmarkers)
+    var markers = this.stopmarkers;
+    if (markers.length > 0) { 
+        for (var i = 0; i < markers.length; i++) {
+           bounds.extend(markers[i].getPosition());
+          }    
+          this.map.fitBounds(bounds);
+      }
   }
 
   async toggleSuggestions() {

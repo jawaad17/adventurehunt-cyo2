@@ -5,7 +5,8 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       routes: {},
       current: null,
       focusedRoute: null,
-      setupStopsOk: false
+      setupStopsOk: false,
+      setupStopIssue: []
     }
   },
   getters: {
@@ -44,10 +45,12 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       return Object.keys(this.routes).length
     },
     reviewRoutes () {
+      this.setupStopIssue = [];
       const l = Object.keys(this.routes).length;
       var r, ok, id;
       if (l < 3) {
         this.setupStopsOk = false;
+        this.setupStopIssue.push('Make sure you have more than 2 stops.');
         return false;
       }
 
@@ -58,25 +61,39 @@ export const useCyoMapStore = defineStore('cyomapstore', {
         if (!ok) {
           console.log('checkRouteIfOk', r)
           this.setupStopsOk = false;
-          return false;
-          break;
+          
+          //return false;
+          //break;
         }
       }
+
+      if (this.setupStopIssue.length > 0) {
+        this.setupStopsOk = false;
+        return false;
+      }
+
       console.log('>>reviewRoutes<<', l)
       this.setupStopsOk = true;
+      
       return true;
     },
 
     checkRouteIfOk (r) {
       console.log('checkRouteIfOk', r)
       var notOk = 0;
-      if (!r.clue || r.clue == '') notOk++;
+      if (!r.clue || r.clue == '') {
+        this.setupStopIssue.push(`Stops #${r.ctr} is missing a clue.`);
+        notOk++;
+      }
       if (r.nochallenge && r.nochallenge == true) {
 
       } else {
-        if (r.challenges.length < 1) notOk++;
+        if (r.challenges.length < 1) {
+          notOk++;
+          this.setupStopIssue.push(`Stops #${r.ctr} has no challenge/s set.`);
+        }
       }
-      if (!r.address || r.address == '') notOk++;
+      //if (!r.address || r.address == '') notOk++;
       
       return (notOk > 0) ? false : true;
       

@@ -15,6 +15,16 @@
           </label>
       
         </div>
+
+        <div id="map-fit" style="border:0; padding: 0em; box-shadow: rgba(0, 0, 0, 0) 0px 1px 4px -1px;">
+          <button class="btn btn-transparent" title="Show (zoom to) all stops in the map area."
+            @click="cyoMapLib.fitAllStops()"
+            style="font-weight:bold; box-shadow: rgba(0, 0, 0, 0.3) 0px 6px 4px -1px;
+            font-size: 1em; background: #fff; padding: .5rem; margin: 10px;">Show all stops</button>
+          
+
+      
+        </div>
     </div>
     
 

@@ -195,7 +195,7 @@
                     <hr class="py-3" />
                     <a :href="`/app/view/${id}/1`" class="btn-link btn">&laquo; Back</a>&nbsp;&nbsp;
                     <button type="button" @click="goStep3"
-                        :disabled="!cyoMapLib.store.$state.setupStopsOk"
+                        :xdisabled="!cyoMapLib.store.$state.setupStopsOk"
                      :class="{
                          'disabled': !cyoMapLib.store.$state.setupStopsOk, 
                          'btn-primary': cyoMapLib.store.$state.setupStopsOk
@@ -455,8 +455,11 @@ export default {
             cyoMapLib.store.removeRouteChallenge(sId, cIdx);
         }
         function goStep3() {
-            if (!cyoMapLib.store.$state.setupStopsOk) return;
-
+            if (!cyoMapLib.store.$state.setupStopsOk) {
+                var issues = "\n\n" + cyoMapLib.store.$state.setupStopIssue.join("\n");
+                alert('You need to complete the following to continue.' + issues);
+                return;
+            }
             const id = hunt.getCurrentId();
             const url = `/app/view/${id}/3`;
             router.push(url);
@@ -484,3 +487,8 @@ export default {
     },
 }
 </script>
+<style scoped>
+button.disabled {
+    color: #ccc;
+}
+</style>
