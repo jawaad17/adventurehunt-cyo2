@@ -90,7 +90,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       } else {
         if (r.challenges.length < 1) {
           notOk++;
-          this.setupStopIssue.push(`Stops #${r.ctr} has no challenge/s set.`);
+          this.setupStopIssue.push(`Stop #${r.ctr} has no challenge(s) set.`);
         }
       }
       //if (!r.address || r.address == '') notOk++;
