@@ -192,7 +192,7 @@
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption, } from '@headlessui/vue'
 import { Field, useForm } from 'vee-validate'
 import HeaderLogo from '@/components/steps/HeaderLogo.vue';
@@ -217,6 +217,10 @@ export default {
         const showUpload = ref(false);
 
         const isLoading = ref(false);
+        onMounted(() => {
+            console.log('~!~ mounted')
+            playerLib.mountCheck();
+        })
         const hunt = playerLib.huntStore.$state.currentHunt.hunt;
         const huntIsFinalized = (hunt.my_status == 'steps_completed') ? true : false;
         console.log('players', playerLib.store.players)

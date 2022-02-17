@@ -15,10 +15,20 @@ class Players {
     setTimeout(() => {
       this.init();
       this.initDone = true;
-    }, 880)
+    }, 280)
 
   }
-
+  mountCheck () {
+    console.log('mountCheck players', this.huntStore.$state.currentHunt?.players)
+    if (this.initDone) {
+      if (this.huntStore.$state.currentHunt?.players) {
+        var p = this.huntStore.$state.currentHunt?.players;
+        if (p.length > 0 && this.store.players.length < 1) {
+          this.init();
+        }
+      }
+    }
+  }
   init () {
     this.initPlayersFromHunt();
     if (this.store.players.length < 1) {
