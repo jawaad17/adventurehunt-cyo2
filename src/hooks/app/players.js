@@ -11,9 +11,11 @@ class Players {
   constructor () {
     this.huntStore = useHunt(pinia);
     this.store = reactive({players: []});
+    this.initDone = false;
     setTimeout(() => {
       this.init();
-    }, 600)
+      this.initDone = true;
+    }, 880)
 
   }
 
@@ -33,7 +35,7 @@ class Players {
     if (players) {
       players.forEach((p) => {
         if (p.email.indexOf('+bot') < 0 && p.order_info == null) {
-          this.store.players.push({firstname: p.first_name, lastname: p.last_name, email: p.email})
+          this.store.players.push({firstname: p.first_name, lastname: p.last_name, email: p.email, team: p.team_id})
         }
       })
     }

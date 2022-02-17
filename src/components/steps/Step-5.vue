@@ -121,12 +121,14 @@
 
                     <div class="w-full">
                         <div class="flex w-full gap-5">
-                            <p class="font-semibold text-medium-gray w-1/4 flex-shrink-0">First Name</p>
+                            <p class="font-semibold text-medium-gray w-1/4 flex-shrink-0">First Name <span v-if="!playerLib.initDone">(Loading...)</span></p>
                             <p class="font-semibold text-medium-gray w-1/4 flex-shrink-0">Last Name</p>
                             <p class="font-semibold text-medium-gray w-1/4 flex-shrink-0">Email Address</p>
-                            <p class="font-semibold text-medium-gray w-1/4 flex-shrink-0"></p>
+                            <p class="font-semibold text-medium-gray w-1/4 flex-shrink-0">
+                            </p>
                         </div>
-
+                        
+                        
                         <div v-for="(player, idx) in playerLib.store.players" :key="idx"
                         class="flex w-full gap-5 items-center"
                         :class="{'has-issue': player.ok != undefined && player.ok == false}"
@@ -217,7 +219,7 @@ export default {
         const isLoading = ref(false);
         const hunt = playerLib.huntStore.$state.currentHunt.hunt;
         const huntIsFinalized = (hunt.my_status == 'steps_completed') ? true : false;
-
+        console.log('players', playerLib.store.players)
         const save = async () => {
             isLoading.value = true;
             const ok =  await playerLib.syncPlayers();
