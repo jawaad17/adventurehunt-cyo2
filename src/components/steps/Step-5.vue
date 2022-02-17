@@ -219,7 +219,7 @@ export default {
         const isLoading = ref(false);
         onMounted(() => {
             console.log('~!~ mounted')
-            playerLib.mountCheck();
+            playerLib.init();
         })
         const hunt = playerLib.huntStore.$state.currentHunt.hunt;
         const huntIsFinalized = (hunt.my_status == 'steps_completed') ? true : false;

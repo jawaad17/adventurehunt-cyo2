@@ -12,11 +12,11 @@ class Players {
     this.huntStore = useHunt(pinia);
     this.store = reactive({players: []});
     this.initDone = false;
-    setTimeout(() => {
-      this.init();
+    /*setTimeout(() => {
+      //this.init();
       this.initDone = true;
     }, 280)
-
+*/
   }
   mountCheck () {
     console.log('mountCheck players', this.huntStore.$state.currentHunt?.players)
@@ -30,12 +30,14 @@ class Players {
     }
   }
   init () {
+    this.initDone = false;
     this.initPlayersFromHunt();
     if (this.store.players.length < 1) {
       for(var i=0; i < 3; i++) {
         this.store.players.push({firstname: '', lastname: '', email:''})
       }
     }
+    this.initDone = true;
   }
 
   initPlayersFromHunt () {
