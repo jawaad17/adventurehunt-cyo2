@@ -11,7 +11,7 @@
     <div style="position: absolute; left: -1000px;">
         <div id="map-suggest" style="background: #fff; padding: 1em; box-shadow: rgba(0, 0, 0, 0.3) 0px 1px 4px -1px;">
           <span style="color: rgba(220, 61, 61)">Show all existing stops and clues</span>
-          <label class="switch"><input type="checkbox" @change="cyoMapLib.toggleSuggestions()" />    <div></div>
+          <label class="switch"><input type="checkbox" @change="cyoMapLib.toggleSuggestions($event)" />    <div></div>
           </label>
       
         </div>

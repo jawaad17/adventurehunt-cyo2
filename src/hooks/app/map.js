@@ -54,7 +54,7 @@ class MapCreate {
       },
       //center: center
     });
-    
+    this.showSuggestion = false;
     this.huntStore = useHunt();
     this.currentHunt = this.huntStore.$state.currentHunt;
 
@@ -255,6 +255,12 @@ console.log('>>', this.huntStore.$state)
   async initMapEvent () {
     this.mapClickListener = this.gev.addListener(this.map, 'click', (event) => {
       this.placeStopMarker(event);
+    });
+    this.mapDragEndListener = this.gev.addListener(this.map, 'dragend', (event) => {
+      if (this.showSuggestion) {
+        this.showSuggestionMarkers()
+        this.resetSuggestionMarkers()
+      }
     });
     this.initMapRelatedListeners();
   }
@@ -670,8 +676,21 @@ console.log('>>', this.huntStore.$state)
       }
   }
 
-  async toggleSuggestions() {
+  async toggleSuggestions(ev) {
+    console.log('toogleSuggestion', ev.target, ev)
+    const show = ev.target.checked;
+    this.showSuggestion = show;
     
+
+    if (show) {
+      this.showSuggestionMarkers()
+    } else {
+      this.resetSuggestionMarkers()
+    }
+    
+  }
+
+  async showSuggestionMarkers () {
     var mapCenter = this.map.getCenter();
     const {lat, lng} = mapCenter;
     
@@ -681,20 +700,12 @@ console.log('>>', this.huntStore.$state)
     };
     const dist = getMapViewableRadius(this.map);
     console.log('map center is ', pos, dist, this.suggestmarkers);
-    
-
-    if (this.suggestmarkers.length < 1) {
-      var data = await this.getSuggestions(pos, dist);
-      console.log('toggleSuggestions', data)
-      if (data.data && data.status == 'success') {
-        this.makeSuggestionMarkers(data.data);
-      }
-      
-    } else {
-      this.resetSuggestionMarkers()
-      
+    var data = await this.getSuggestions(pos, dist);
+    console.log('toggleSuggestions', data)
+    if (data.data && data.status == 'success') {
+      this.makeSuggestionMarkers(data.data);
     }
-    
+  
   }
 
   suggestionClick (ev, marker) {
