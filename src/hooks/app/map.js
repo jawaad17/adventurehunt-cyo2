@@ -764,7 +764,7 @@ console.log('>>', this.huntStore.$state)
         rid: s.race_id,
         map: this.map,
         icon: marker,
-        draggable: true,
+        draggable: false,
         clickable: true,
         //label: s.title,
         _data: s
