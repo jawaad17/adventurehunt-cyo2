@@ -7,6 +7,7 @@
     <Step3 v-if="step == '3'" />
     <Step4 v-if="step == '4'" />
     <Step5 v-if="step == '5'" />
+    <Step5t v-if="step == '5t'" />
   </client-only>
 
 
@@ -21,10 +22,10 @@
   import Step3 from '@/components/steps/Step-3.vue';
   import Step4 from '@/components/steps/Step-4.vue';
   import Step5 from '@/components/steps/Step-5.vue';
-
+  import Step5t from '@/components/steps/Step-5t.vue';
   export default {
     components: {
-      Welcome, Step1, Step2A, Step3, Step4, Step5
+      Welcome, Step1, Step2A, Step3, Step4, Step5, Step5t
     },
     async setup() {
       const hunt = useHunt();
