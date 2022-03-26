@@ -9,7 +9,8 @@
     "serve": "VITE_STACK_MODE=spa vite preview",
     "devssr": "vite-ssr dev",
     "serve-ssr:dist": "npm run vbuild && nodemon server.js",
-    "serve:dist": "VITE_STACK_MODE=spa npm run build && sirv dist -s #needs `npm i sirv-cli -g`"
+    "serve:dist": "VITE_STACK_MODE=spa npm run build && sirv dist -s #needs `npm i sirv-cli -g`",
+    "live:up": "nvm use v14 && git pull origin && npm run build"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^5.15.4",
