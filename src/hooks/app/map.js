@@ -79,8 +79,10 @@ console.log('>>', this.huntStore.$state)
       }
     }
 
-    if (!center) center = await this.getCenterViaBrowser();
-    this.map.setCenter(center);
+    //commented due to new Violation error; map will not show
+    //if (!center) center = await this.getCenterViaBrowser();
+    //this.map.setCenter(center);
+
     this.initMapEvent();
 
     const input = document.getElementById("search-box");
@@ -90,6 +92,11 @@ console.log('>>', this.huntStore.$state)
     this.initRouteWatcher()
 
     this.initExistingRoutes()
+
+    setTimeout(() => {
+      this.toggleSuggestions(null, true);
+    }, 1500)
+
   }
 
   initExistingRoutes () {
@@ -676,10 +683,14 @@ console.log('>>', this.huntStore.$state)
       }
   }
 
-  async toggleSuggestions(ev) {
-    console.log('toogleSuggestion', ev.target, ev)
-    const show = ev.target.checked;
-    this.showSuggestion = show;
+  async toggleSuggestions(ev, show) {
+    console.log('toggleSuggestions', show)
+    if (ev) {
+      console.log('toogleSuggestion', ev.target, ev)
+      show = ev.target.checked;
+    }
+
+    this.showSuggestion = show; 
     
 
     if (show) {
