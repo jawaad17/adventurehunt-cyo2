@@ -118,8 +118,8 @@
                         <h1 class="text-2xl font-semibold tracking-tighter">Setup Teams</h1>
                         <p class="text-medium-gray mb-5">Create and Manage Teams for your Hunt players
                             
-                            <span class="text-black font-semibold" v-if="teamLib.store.teamsData.available_players.length > 0">
-                                ({{teamLib.store.teamsData.available_players.length}} player(s) not in a team.)
+                            <span class="text-black font-semibold">
+                                ({{teamLib?.store?.teamsData?.available_players?.length}} player(s) not in a team.)
                             </span>
                         </p>
                     </div>
@@ -152,7 +152,7 @@
                         </div>
                     </div>
                     <div 
-                        v-if="teamLib.store.teamsData.available_players.length > 0"
+                        v-if="teamLib?.store?.teamsData?.available_players?.length > 0"
                         class="w-full clear-both pt-4">
                          <Btn type="button" @click="openModalAddPlayer" class="btn btn-primary">
                        

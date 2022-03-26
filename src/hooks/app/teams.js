@@ -10,7 +10,7 @@ const { $ax } = useAppUtils();
 class Teams {
   constructor () {
     this.huntStore = useHunt(pinia);
-    this.store = reactive({teamsData: '', forUpdate: {}, pickedPlayers: [], pickedPlayer: '', team: '', instagram: ''});
+    this.store = reactive({teamsData: '', forUpdate: {team: {}}, pickedPlayers: [], pickedPlayer: '', team: '', instagram: ''});
     this.initDone = false;
 
     /*setTimeout(() => {
@@ -35,13 +35,16 @@ class Teams {
     this.store.team = '';
     this.store.instagram = '';
     this.store.pickedPlayer = '';
-    this.store.forUpdate = {};
+    this.store.forUpdate = {team: {}};
   }
   async init () {
     this.initDone = false;
     const hunt = this.huntStore.$state.currentHunt.hunt;
     this.huntId = hunt.race_id;
     const teamsData = await this.huntStore.getTeams();
+    if (!teamsData.available_players) {
+      teamsData.available_players = [];
+    }
     console.log({teamsData})
     this.store.teamsData = teamsData;
     this.reset();
