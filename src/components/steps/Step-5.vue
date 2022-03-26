@@ -92,7 +92,7 @@
 
                         <li class="active">
                             <Popover class="relative">
-                            <h3>Add Your Group Members<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                            <h3>Setup Members & Teams<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                             <transition
                                 enter-active-class="transition duration-200 ease-out"
@@ -103,7 +103,7 @@
                                 leave-to-class="translate-y-1 opacity-0"
                             >
                                 <PopoverPanel class="tooltip">
-                                    <p>Names & emails</p>
+                                    <p>Add members and create Teams</p>
                                 </PopoverPanel>
                             </transition>
                             </Popover>
@@ -175,11 +175,19 @@
 
                 <div class="mt-5 text-right">
                     <Btn type="button" :isLoading="isLoading" @click="save" class="btn btn-primary">
+                        <span v-if="huntIsFinalized">Save Members, continue to Teams</span>
+                        <span v-else>Save Members, continue to Teams</span>
+
+
+                        </Btn>
+                      <!--  
+                    <Btn type="button" :isLoading="isLoading" @click="save" class="btn btn-primary">
                         <span v-if="huntIsFinalized">Save Hunt Members</span>
                         <span v-else>Save and Finalize Hunt</span>
 
 
                         </Btn>
+                        -->
                 </div>
             </div>
         </div>
@@ -198,6 +206,7 @@ import { Field, useForm } from 'vee-validate'
 import HeaderLogo from '@/components/steps/HeaderLogo.vue';
 import { playerLib } from '@/hooks/app/players';
 import Btn from '@/components/Btn.vue'
+import { useRouter } from 'vue-router';
 
 export default {
     name: "Step-5",
@@ -215,7 +224,7 @@ export default {
 
     setup() {
         const showUpload = ref(false);
-
+        const router = useRouter();
         const isLoading = ref(false);
         onMounted(() => {
             console.log('~!~ mounted')
@@ -231,10 +240,13 @@ export default {
             isLoading.value = false;
             const hunt = playerLib.huntStore.$state.currentHunt.hunt;
             console.log('saving', ok, hunt)
-            const url = `/app/view/${hunt.race_id}/1?finalized=1`;
+            const url = `/app/view/${hunt.race_id}/5t`;
             if (ok) {
                 //alert('Hunt details finalized.');
-                location.href = url;
+                //location.href = url;
+
+
+                router.push(url);
             }
 
         }
