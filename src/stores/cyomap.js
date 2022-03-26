@@ -47,6 +47,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
     reviewRoutes () {
       this.setupStopIssue = [];
       const l = Object.keys(this.routes).length;
+      this.totalStops = l;
       var r, ok, id;
       if (l < 3) {
         this.setupStopsOk = false;
@@ -65,6 +66,14 @@ export const useCyoMapStore = defineStore('cyomapstore', {
           //return false;
           //break;
         }
+      }
+
+      let lastStop = r;
+      console.log({lastStop})
+      if (lastStop.challenges.length > 0 &&
+        (lastStop.nochallenge === null)
+        ) {
+        this.setupStopIssue.push(`The last Stop #${r.ctr} must have NO challenge set.`);
       }
 
       if (this.setupStopIssue.length > 0) {
@@ -88,7 +97,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       if (r.nochallenge && r.nochallenge == true) {
 
       } else {
-        if (r.challenges.length < 1) {
+        if (r.challenges.length < 1 && r.ctr < this.totalStops) {
           notOk++;
           this.setupStopIssue.push(`Stop #${r.ctr} has no challenge(s) set.`);
         }
