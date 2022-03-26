@@ -140,7 +140,7 @@
                 <div class="form-group mb-5 " :class="{'hidden': cyoMapLib.store.$state.focusedRoute?.nochallenge}">
                     <Popover class="relative info">
                         <h3>Add Challenges to Stop  {{cyoMapLib.store.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
-
+                        <p><small>Participants must obtain 3 points before proceeding on to the next stop / clue</small></p>
                         <transition
                             enter-active-class="transition duration-200 ease-out"
                             enter-from-class="translate-y-1 opacity-0"
@@ -312,9 +312,9 @@
                         <option value="3">3</option>
                     </select>
                 </div>
-                
+                <p class="-mt-4 text-gray-400"><em>Participants must obtain 3 points before proceeding on to the next clue / stop</em></p>
 
-                <div class="mt-4 text-center">
+                <div class="mt-6 text-center">
                     <button
                     type="button"
                     class="btn btn-primary"
