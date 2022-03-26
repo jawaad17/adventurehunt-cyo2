@@ -241,6 +241,116 @@ export const useHunt = defineStore('hunt', {
         "clue_image_name": null,
         "clue_location": null
       }
+    },
+
+    async getTeams () {
+      const race_id = this.getCurrentId();
+      try {
+        const {data} = await $ax.get('my_hunt/teams/all?race_id=' + race_id)
+        console.log({data})
+        return data.data;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    },
+
+    async addTeam (data) {
+      const race_id = this.getCurrentId();
+      data.race_id = race_id;
+
+      if (!data.teams) {
+        throw new Error('missing teams.');
+        return false;
+      }
+      try {
+        const resp = await $ax.post('my_hunt/teams/add', data);
+        console.log({resp})
+        return true;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    },
+
+    async updateTeam (data) {
+      const race_id = this.getCurrentId();
+      data.race_id = race_id;
+
+      if (!data.teams) {
+        throw new Error('missing teams.');
+        return false;
+      }
+      try {
+        const resp = await $ax.post('my_hunt/teams/add', data);
+        console.log({resp})
+        return true;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    },
+
+    async deleteTeam (data) {
+      const race_id = this.getCurrentId();
+      data.race_id = race_id;
+
+      if (!data.team_id) {
+        throw new Error('missing team id.');
+        return false;
+      }
+      try {
+        const resp = await $ax.post('my_hunt/teams/remove_team', data);
+        console.log({resp})
+        return true;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    },
+
+    async removeTeamPlayer (data) {
+      const race_id = this.getCurrentId();
+      data.race_id = race_id;
+      if (!data.team_id) {
+        throw new Error('missing team id.');
+        return false;
+      }
+
+      if (!data.players) {
+        throw new Error('missing player/s to remove.');
+        return false;
+      }
+      try {
+        const resp = await $ax.post('my_hunt/teams/remove_players_from_team', data);
+        console.log({resp})
+        return true;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    },
+
+    async addTeamPlayers (data) {
+      const race_id = this.getCurrentId();
+      data.race_id = race_id;
+      if (!data.team_id) {
+        throw new Error('missing team id.');
+        return false;
+      }
+
+      if (!data.players) {
+        throw new Error('missing player/s to add.');
+        return false;
+      }
+      try {
+        const resp = await $ax.post('my_hunt/teams/add_players_to_team', data);
+        console.log({resp})
+        return true;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
     }
   }
 });
