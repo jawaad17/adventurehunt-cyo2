@@ -34,6 +34,10 @@
                         <div class="pr-5">
                             <p class="text-lg font-semibold tracking-tighter">{{stop.clue}}</p>
                             <p class="text-sm">{{stop.address}}</p>
+                            <p class="text-sm mt-2">
+                                <span v-if="!stop.nochallenge && stop.challenges.length > 0" class="bg-light-gray p-1">has challenges</span>
+                            </p>
+                            
                             
                         </div>
                         <div class="ml-auto text-dark-gray text-xl"><i class="fas fa-ellipsis-v"></i></div>
@@ -43,7 +47,7 @@
 
                 <div class="mt-5 flex justify-between">
                     <a :href="`/app/view/${id}/2/b`" class="btn-link btn">&laquo; Back</a>
-                    <a href="javascript:;" class="btn btn-primary" @click="goToStep4()">Create Route and Go to Next Step</a>
+                    <a href="javascript:;" :class="`btn ${allowNext ? 'btn-primary': ''}`" @click="goToStep4()">Create Route and Go to Next Step</a>
                 </div>
             </div>
         </div>
@@ -86,6 +90,7 @@ export default {
         
 
         var stops = ref([...[], ...huntStore.$state.wizard.stops])
+        var allowNext = ref(true);
 
         function sendStopsToApi () {
             var nstops = [];
@@ -95,7 +100,16 @@ export default {
                 nstops.push(s);
                 i++;
             });
-            //console.log(d, ss, nstops)
+            var last = nstops[nstops.length - 1];
+            if (!last.nochallenge && last.challenges.length > 0) {
+
+                alert(`The last Stop must have NO challenge set.`);
+                                allowNext.value = false;
+                return true;
+            } else {
+                allowNext.value = true;
+            }
+            console.log('NNNNN', nstops)
             return huntStore.syncWizardPicked({stops: nstops, reorder: true});
         }
         function dragUp(d, ss) {
@@ -103,8 +117,12 @@ export default {
         }
 
         function goToStep4() {
+
             var ok = sendStopsToApi();
+            if (allowNext.value === false) return;
             if (!ok) return alert('Unable to sync at this time. Please try again.')
+
+
 
             const id = huntStore.getCurrentId();
             const url = `/app/view/${id}/4`;
@@ -119,7 +137,7 @@ export default {
         }
 
         return { 
-            huntStore, stops, dragUp, goToStep4, id
+            huntStore, stops, dragUp, goToStep4, id, allowNext
         }
     },
 }
