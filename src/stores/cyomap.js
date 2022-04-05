@@ -73,7 +73,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       if (lastStop.challenges.length > 0 &&
         (lastStop.nochallenge === null)
         ) {
-        this.setupStopIssue.push(`The last Stop #${r.ctr} must have NO challenge set.`);
+        this.setupStopIssue.push(`The last Stop #${r.ctr} can not have challenge(s).`);
       }
 
       if (this.setupStopIssue.length > 0) {
