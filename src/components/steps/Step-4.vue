@@ -29,6 +29,10 @@
                     <button type="button" @click="testHunt()" class="btn btn-transparent mr-5">Test</button>
                     <button type="button" @click="continueWizard()" class="btn btn-primary">Next <i class="fas fa-arrow-right ml-5"></i></button>
                 </div>
+                <div class="container text-right mt-4">
+                          <p class="w-2/3 float-right text-sm text-gray-500">In order to test your hunt, please reset your Hunt date/time to today's date @&nbsp;7:00AM. After testing, schedule your Hunt date/time, then finalize your Hunt.</p>
+              
+                </div>
             </div>
         </div>
 
