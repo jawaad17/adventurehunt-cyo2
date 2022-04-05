@@ -351,6 +351,22 @@ export const useHunt = defineStore('hunt', {
         console.error(e);
         return false;
       }
+    },
+
+    async getLogs (lastId) {
+      const race_id = this.getCurrentId();
+      let lastIdPars = '';
+      if (lastId) {
+        lastIdPars = `&log_id=${lastId}`;
+      }
+      try {
+        const {data} = await $ax.get('my_hunt/logs?race_id=' + race_id + lastIdPars)
+        //console.log({data})
+        return data.data;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
     }
   }
 });
