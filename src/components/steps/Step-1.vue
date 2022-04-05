@@ -169,10 +169,16 @@
                 </div>
 
                 <div class="mt-5 text-right">
+                    <Btn type="submit" 
+                        :isLoading="isLoading"
+                        @click="saveForNow = true"
+                        class="btn btn-transparent mr-4">Save for now</Btn>
+
                     <Btn v-if="huntData.my_status == 'steps_completed'" 
                         :isLoading="isLoading" 
                         type="submit" class="btn btn-primary">Save Hunt Details <i class="fas fa-save ml-5"></i></Btn>
 
+                    
                     <Btn v-else type="submit" 
                         :isLoading="isLoading" 
                         class="btn btn-primary">Next <i class="fas fa-arrow-right ml-5"></i></Btn>
@@ -221,6 +227,7 @@ export default {
     const hunt = useHunt();
     const router = useRouter();
     const isLoading = ref(false);
+    const saveForNow = ref(false);
     //console.log('eee', hunt.getCurrentId(), hunt.$state.currentHunt.hunt.race_id);
     const challengeVerification = ref('honor');
 
@@ -246,15 +253,22 @@ export default {
         if (huntData.my_status == 'steps_completed') {
             url = '/app';
         }
-        //console.log(ok)
+        
         isLoading.value = false;
         if (ok) {
+            if (saveForNow.value === true) {
+                //console.log('>>>>>', saveForNow.value)
+                url = '/app';
+                saveForNow.value = false;
+            }
+            
             //redirect to step2-a
             router.push(url);
         }
     })
 
     return {
+        saveForNow,
         huntData, isLoading,
         challengeVerification,
         onSubmit
