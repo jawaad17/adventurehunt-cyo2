@@ -45,9 +45,15 @@
                     </draggable>
                 </div>
 
-                <div class="mt-5 flex justify-between">
+                <div class="mt-5 ">
                     <a :href="`/app/view/${id}/2/b`" class="btn-link btn">&laquo; Back</a>
-                    <a href="javascript:;" :class="`btn ${allowNext ? 'btn-primary': ''}`" @click="goToStep4()">Create Route and Go to Next Step</a>
+                    
+                    <a href="javascript:;" :class="`float-right btn ${allowNext ? 'btn-primary': ''}`" @click="goToStep4()">Create Route and Go to Next Step</a>
+                    <a 
+                        href="javascript:;" 
+                        @click="goToStep4(true)"
+                        class="btn btn-transparent mr-4 float-right hidden">Save for now</a>
+
                 </div>
             </div>
         </div>
@@ -87,7 +93,7 @@ export default {
         const huntStore = useHunt();
         const router = useRouter();
         console.log('hunt is ', huntStore.$state)
-        
+        const saveForNow = ref(false);
 
         var stops = ref([...[], ...huntStore.$state.wizard.stops])
         var allowNext = ref(true);
@@ -103,7 +109,7 @@ export default {
             var last = nstops[nstops.length - 1];
             if (!last.nochallenge && last.challenges.length > 0) {
 
-                alert(`The last Stop must have NO challenge set.`);
+                alert(`The last Stop can not have challenge(s).`);
                                 allowNext.value = false;
                 return true;
             } else {
@@ -116,7 +122,7 @@ export default {
             sendStopsToApi();
         }
 
-        function goToStep4() {
+        function goToStep4(goHome) {
 
             var ok = sendStopsToApi();
             if (allowNext.value === false) return;
@@ -125,7 +131,9 @@ export default {
 
 
             const id = huntStore.getCurrentId();
-            const url = `/app/view/${id}/4`;
+            let url = `/app/view/${id}/4`;
+            if (goHome) url = `/app`;
+
             router.push(url);
         }
         const id = huntStore.getCurrentId();
@@ -136,7 +144,8 @@ export default {
             location.href = `/app/view/${id}/2/b`;
         }
 
-        return { 
+        return {
+            saveForNow,
             huntStore, stops, dragUp, goToStep4, id, allowNext
         }
     },
