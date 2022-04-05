@@ -82,10 +82,17 @@
                                             <i class="far fa-map"></i>
                                         </a>&nbsp;&nbsp;
 
+
                                         <a 
                                            title="View Hunt Members"
                                             :href="`/app/view/${hunt.id}/5?mode=final`" v-if="hunt.cyo_status == 'steps_completed' ">
                                             <i class="far fa-user"></i>
+                                        </a>&nbsp;&nbsp;
+
+                                        <a 
+                                           title="View Hunt Activity"
+                                            :href="`/app/view/${hunt.id}/stats?mode=final`" v-if="hunt.cyo_status == 'steps_completed' ">
+                                            <i class="far fa-clipboard"></i>
                                         </a>
                                     </div>
                                 </td>
