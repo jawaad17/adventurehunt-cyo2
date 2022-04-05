@@ -118,9 +118,34 @@
                         <h1 class="text-2xl font-semibold tracking-tighter">Setup Teams</h1>
                         <p class="text-medium-gray mb-5">Create and Manage Teams for your Hunt players
                             
-                            <span class="text-black font-semibold">
+                            
+                            <Popover class="inline">
+                            
+                                
+                                <PopoverButton>
+
+                                    <span class="text-black font-semibold">
                                 ({{teamLib?.store?.teamsData?.available_players?.length}} player(s) not in a team.)
                             </span>
+                                </PopoverButton>
+
+                            <transition
+                                enter-active-class="transition duration-200 ease-out"
+                                enter-from-class="translate-y-1 opacity-0"
+                                enter-to-class="translate-y-0 opacity-100"
+                                leave-active-class="transition duration-150 ease-in"
+                                leave-from-class="translate-y-0 opacity-100"
+                                leave-to-class="translate-y-1 opacity-0"
+                            >
+                                <PopoverPanel class="tooltip p-5 border m-1 rounded">
+                                    <strong class="text-black mb-4 block">Player(s) not in a team.</strong>
+                                    <p v-for="(player, idx) in teamLib.store.teamsData.available_players" 
+                            :key="idx" :value="player.id" class="text-gray-800 mb-2">
+                            <img class="gray" src="@/assets/images/icon-user-line.svg" style="height:20px; display: inline;" alt=""> {{player.full_name}}: {{player.email}}
+                            </p>
+                                </PopoverPanel>
+                            </transition>
+                            </Popover>
                         </p>
                     </div>
 
@@ -130,20 +155,24 @@
                                 v-for="(t, idx) in teamLib.store.teamsData.teams" :key="idx"
                             >
                                 <h5 class="mb-5 text-lg clear-both">
-                                    team: <strong>{{t.team.team_name}}</strong>
-                                instagram: <strong>{{t.team.instagram}}</strong>
-
-                                <a style="float:right;" href="#" 
+                                    <a style="float:right;" href="#" 
                                     class="text-red" 
                                     :title="`Update Team ${t.team.team_name}`"
-                                    @click="openModalEditTeam(t)">edit</a>
+                                    @click="openModalEditTeam(t)">
+                                        <img class="red" src="@/assets/images/icon-pencil-line.svg" style="height:18px; display: inline;" alt="">
+                                    </a>
+
+                                    <img src="@/assets/images/icon-group.svg" style="height:24px; display: inline;" alt=""> Team: <strong>{{t.team.team_name}}</strong><br>
+                                    <img src="@/assets/images/icon-instagram.svg" style="width:24px; display: inline;"  alt=""> Insta: <strong>{{t.team.instagram}}</strong>
+
+                                
                                 </h5>
                                 
                                 <div>
                                     <span style="display:inline-block;" 
                                      class="border mr-3 p-3"
                                      v-for="(p, pid) in t.players" :key="pid">
-                                        {{pid+1}}. {{p.full_name}}
+                                        <img src="@/assets/images/icon-shield-user-line.svg" style="height:20px; display: inline;" alt=""> {{p.full_name}}
                                     </span>
                                 </div>
 
@@ -428,7 +457,14 @@
 
 </client-only>
 </template>
-
+<style>
+.red {
+        filter: invert(13%) sepia(94%) saturate(7466%) hue-rotate(0deg) brightness(94%) contrast(115%);
+    }
+.gray {
+    filter: invert(83%) sepia(57%) saturate(1%) hue-rotate(8deg) brightness(90%) contrast(87%);
+}
+</style>
 <script>
 import { ref, onMounted } from 'vue'
 import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption, 
