@@ -43,6 +43,15 @@
         </div>
         <div v-else class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col editmode">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
+            <p v-if="cyoMapLib.store.getRoutesTotal() < 1" class="p-4 m-0 mt-3 border rounded">
+                <strong>To add your first Stop, You can...</strong>
+                    <ul style="list-style: disc;" class="m-2 pl-4">
+                        <li class="pb-3">click on the <img alt="Vue logo" src="@/assets/images/star-marker.png" width="25" class="inline" /> icon, then click on "Add Stop" to use our suggested stop.</li>
+                        <li class="pb-3">use our "Search Location" tool, then click on the desired location on the map to add your first stop.</li>
+                        <li class="pb-3">drag the map to the desired part, then click on the map to add.</li>
+                    </ul>
+            </p>
+            <div v-if="cyoMapLib.store.getRoutesTotal() > 0">
             <form class="pt-4" style="border: 0px solid yellow;" v-if="cyoMapLib.store.$state.focusedRoute">
                         <select @change="cyoMapLib.selectStop($event.target.value, $event); " class="float-right h-10 absolute -mt-1 right-5">
                            <option value="">Select Stop</option>
@@ -203,7 +212,7 @@
                      class="btn text-sm">Setup Hunt Route <i class="fas fa-arrow-right ml-5"></i></button>
                 </div>
             </form>
-
+            </div>
             
         </div>
         <div class="lg:w-2/3 2xl:w-3/4 flex flex-col" style="float:right; border: 0px solid green;">
