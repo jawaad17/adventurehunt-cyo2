@@ -241,9 +241,6 @@ body {
                 }
             }
         }
-        li:last-child {
-            margin-bottom: 0;
-        }
     }
 }
 
@@ -291,7 +288,7 @@ body {
         
         li{
             @apply mb-10 relative;
-            list-style-type: disc;
+            list-style-type: none;
             &::before{
                 
                 @apply absolute text-medium-gray border-medium-gray bg-white text-center flex items-center justify-center;
