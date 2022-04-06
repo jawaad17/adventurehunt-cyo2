@@ -49,7 +49,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       const l = Object.keys(this.routes).length;
       this.totalStops = l;
       var r, ok, id;
-      if (l < 3) {
+      if (this.getRoutesTotal() < 3) {
         this.setupStopsOk = false;
         this.setupStopIssue.push('Make sure you have more than 2 stops.');
         return false;
@@ -97,7 +97,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       if (r.nochallenge && r.nochallenge == true) {
 
       } else {
-        if (r.challenges.length < 1 && r.ctr < this.totalStops) {
+        if (r.challenges.length < 1 && r.ctr < this.getRoutesTotal()) {
           notOk++;
           this.setupStopIssue.push(`Stop #${r.ctr} has no challenge(s) set.`);
         }
