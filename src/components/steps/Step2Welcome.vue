@@ -35,21 +35,21 @@
                 <ul class="static">
                     <li>
                         <h3>
-                            <i class="fas fa-map"></i>
+                            <i class="fas fasw fa-map"></i>
                             Each stop is a location you will direct your group members to using a clue that hints or guides them there. 
 
                         </h3>
                     </li>
                     <li>
                         <h3>
-                            <i class="fas fa-map-marked"></i>
+                            <i class="fas fasw fa-map-marked"></i>
                             When they get there, our app will read that they’ve arrived and show them what challenges they need to complete before unlocking the next clue.
 
                         </h3>
                     </li>
                     <li>
                         <h3>
-                            <i class="fas fa-map-signs"></i>
+                            <i class="fas fasw fa-map-signs"></i>
                             We suggest 3-10 stops. We’ll walk you through it step-by-step now.
                         </h3>
                     </li>
@@ -63,7 +63,7 @@
 </div>
 </template>
 <style>
-    i.fas {
+    i.fasw {
         font-size: 1.5rem !important;
         margin-right: 18px;
         display: block;
