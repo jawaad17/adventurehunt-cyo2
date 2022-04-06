@@ -59,10 +59,10 @@ class MapCreate {
     this.currentHunt = this.huntStore.$state.currentHunt;
 
     this.huntStatus = this.currentHunt?.hunt?.my_status;
-console.log('>>', this.huntStore.$state)
+    //console.log('>>', this.currentHunt.hunt, this.huntStore.$state)
     var zip = this.currentHunt.hunt?.cyo_location;
     
-    if (this.huntStore.$state.wizard?.info) {
+    if (!zip && this.huntStore.$state.wizard?.info) {
       zip = this.huntStore.$state.wizard?.info?.cyo_location;
     }
 
@@ -75,13 +75,21 @@ console.log('>>', this.huntStore.$state)
       try {
         center = await this.getCenterViaZip(zip);
       } catch (e) {
-        console.log('zip location not available', e)
+        console.log('zip location not available for google maps', zip);
+        center = await this.getCenterViaBrowser();
+        if (!center) {
+          console.log('no location via browser too, going to default');
+          center = await this.getCenterViaZip('90210');
+        }
       }
     }
 
     //commented due to new Violation error; map will not show
     //if (!center) center = await this.getCenterViaBrowser();
-    //this.map.setCenter(center);
+    //console.log({zip, center, r: await this.getCenterViaBrowser()})
+    
+    console.log('@@@@@', {center})
+    if (center) this.map.setCenter(center);
 
     this.initMapEvent();
 
@@ -174,9 +182,10 @@ console.log('>>', this.huntStore.$state)
         const bounds = new this.gmap.LatLngBounds();
         const loc = places[0].geometry.location;
         const pos = {lat: loc.lat(), lng: loc.lng()};
-        this.addStopMarker(pos, true);
+        //this.addStopMarker(pos, true);
         this.searchEl.value = '';
-        this.setMapBounds(true);
+        this.map.setCenter(loc);
+        this.setSearchBounds(loc);
         /*
         places.forEach((place) => {
           if (!place.geometry || !place.geometry.location) {
@@ -211,7 +220,9 @@ console.log('>>', this.huntStore.$state)
           } 
         }, function(results, status) {
           console.log({'xxxxresultsxxx': results})
-          if (results == null) return err( new Error('no location found from the given zipcode.'));
+          if (results == null) {
+            return err( new Error('no location found from the given zipcode.'));
+          }
           if (status == this_.gmap.GeocoderStatus.OK) {
             if (results[0]) {
               console.log('zip is', results[0]);
@@ -240,18 +251,24 @@ console.log('>>', this.huntStore.$state)
   }
 
   async getCenterViaBrowser() {
+    console.log('@getCenterViaBrowser');
     return new Promise((ok, err) => {
       try {
-        navigator.geolocation.getCurrentPosition(position => {
+        
+       navigator.geolocation.getCurrentPosition(position => {
+          console.log('@getCenterViaBrowser css', position);
           var center = {
             lat: position.coords.latitude,
             lng: position.coords.longitude
           };
+          console.log('@getCenterViaBrowser c', center);
           ok(center);
+        }, function positionDenied() {
+          ok(false)
         });
-      
+        //console.log('>@getCenterViaBrowser', center);
       } catch (e) {
-        console.log(e);
+        console.log('getCenterViaBrowser', e);
         err(e)
       }
       
@@ -377,6 +394,22 @@ console.log('>>', this.huntStore.$state)
     this.map.fitBounds(bounds)
 
     if (this.stopmarkers.length == 1) this.map.setZoom(10);
+  }
+
+  setSearchBounds(loc) {
+    
+    const bounds = new this.gmap.LatLngBounds()
+    //loc = this.stopmarkers[i].position;
+    bounds.extend(loc)
+    var sloc;
+    for (var i = 0; i < this.stopmarkers.length; i++) {
+      sloc = this.stopmarkers[i].position;
+      bounds.extend(loc)
+    }
+    this.map.fitBounds(bounds)
+    this.map.setCenter(loc);
+
+    if (this.stopmarkers.length == 1) this.map.setZoom(6);
   }
 
   addStopLines () {
@@ -703,18 +736,21 @@ console.log('>>', this.huntStore.$state)
 
   async showSuggestionMarkers () {
     var mapCenter = this.map.getCenter();
-    const {lat, lng} = mapCenter;
+    console.log({mapCenter})
+    if (mapCenter) {
+      const {lat, lng} = mapCenter;
     
-    const pos = {
-      lat: lat(),
-      lng: lng()
-    };
-    const dist = getMapViewableRadius(this.map);
-    console.log('map center is ', pos, dist, this.suggestmarkers);
-    var data = await this.getSuggestions(pos, dist);
-    console.log('toggleSuggestions', data)
-    if (data.data && data.status == 'success') {
-      this.makeSuggestionMarkers(data.data);
+      const pos = {
+        lat: lat(),
+        lng: lng()
+      };
+      const dist = getMapViewableRadius(this.map);
+      console.log('map center is ', pos, dist, this.suggestmarkers);
+      var data = await this.getSuggestions(pos, dist);
+      console.log('toggleSuggestions', data)
+      if (data.data && data.status == 'success') {
+        this.makeSuggestionMarkers(data.data);
+      }
     }
   
   }
