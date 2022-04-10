@@ -367,6 +367,18 @@ export const useHunt = defineStore('hunt', {
         console.error(e);
         return false;
       }
+    },
+
+    async resetTestHunt () {
+      const race_id = this.getCurrentId();
+      try {
+        const {data} = await $ax.post('my_hunt/reset_testhunt?race_id=' + race_id)
+        console.log('resetTestHunt', {data})
+        return data;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
     }
   }
 });

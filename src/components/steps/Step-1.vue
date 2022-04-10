@@ -11,6 +11,19 @@
             </div>
 
             <div class="w-full lg:w-4/5 lg:pl-20">
+            <div v-if="showTestingDone" 
+                class="py-8 px-5 lg:px-10 mb-4 bg-white rounded-lg w-full border-2 border-light-gray">
+                    <div class="mb-5">
+                        <h1 class="text-2xl font-semibold tracking-tighter">Hunt testing completed.
+                         </h1>
+                        <p class="text-medium-gray">You have completed a full route testing of the hunt. Click the button below to retest the hunt.</p>
+                        <p class="mt-5">
+                            <button @click="resetTestHunt" class="btn btn-primary">
+                                Retest 
+                            </button>
+                        </p>
+                    </div>
+            </div>        
                 <div class="py-8 px-5 lg:px-10 bg-white rounded-lg w-full border border-light-gray">
                     <div class="mb-5">
                         <h1 class="text-2xl font-semibold tracking-tighter">Add your hunt info
@@ -267,11 +280,25 @@ export default {
         }
     })
 
+    const resetTestHunt = async (ev) => {
+        ev.preventDefault();
+        const ok = await hunt.resetTestHunt();
+        console.log({ok})
+        alert('Hunt has been reset. You can retest.');
+        if (ok) showTestingDone.value = false;
+    }
+
+    const showTestingDone = ref(false);
+    if (huntData.my_status == 'testmode' && huntData.race_stats?.is_finished == true) {
+        showTestingDone.value = true;
+    }
+
     return {
         saveForNow,
         huntData, isLoading,
         challengeVerification,
-        onSubmit
+        onSubmit,
+        resetTestHunt, showTestingDone
     }
   },
 }
