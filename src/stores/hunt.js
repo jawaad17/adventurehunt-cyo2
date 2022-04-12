@@ -1,7 +1,7 @@
 import { waitFor } from '@/hooks/helpers';
 import { useAppUtils } from '@/hooks/app-utils';
 import { defineStore } from 'pinia';
-
+import axios from 'axios';
 const baseWizard = {
   race_id: null,
   stops: [],
@@ -25,6 +25,7 @@ export const useHunt = defineStore('hunt', {
         players: {},
         final: false,
         info: {},
+        locationTz: null,
         _sync: {}
       },
       _initwizard: null,
@@ -51,6 +52,35 @@ export const useHunt = defineStore('hunt', {
     }
   },
   actions: {
+    async initTzGoogle(pos) {
+      if(this.wizard.locationTz != null) return;
+      const locstr = `${pos.lat}%2C${pos.lng}`;
+      const key = import.meta.env.VITE_GOOGLEMAPS_KEY;
+      const time = new Date().getTime();
+      const url = `https://maps.googleapis.com/maps/api/timezone/json?location=${locstr}&timestamp=${time}&key=${key}`;
+      
+      const res = await axios.get(url);
+      this.wizard.locationTz = res.data;
+      console.log('initTz', {res})
+    },
+
+    async setTzIpGeo() {
+      if(this.wizard.locationTz != null) return;
+      const r = this.wizard.stops[0];
+      const key = import.meta.env.VITE_IPGEO_KEY;
+        
+      if (r) {
+        console.log({r, ss: this.wizard.stops})
+        const pos = r.position;
+        const url = `https://api.ipgeolocation.io/timezone?apiKey=${key}&lat=${pos.lat}8&long=${pos.lng}`;
+        
+        const res = await axios.get(url);
+        this.wizard.locationTz = res.data;
+        console.log('initTz@@@@', {res})
+      }
+
+    },
+
     getCurrentId () {
       return this.currentHunt.hunt.race_id;
     },
@@ -127,6 +157,10 @@ export const useHunt = defineStore('hunt', {
       if (!post.race_id) {
         alert('HuntId needed here.')
       }
+
+      await this.setTzIpGeo();
+      post.tz = this.wizard.locationTz.timezone || null;
+      console.log('syncWizrd call', {post})
       try {
         await $ax.post('my_hunt/sync', post)
         if (this.wizard.stops_cleared) delete this.wizard.stops_cleared;
