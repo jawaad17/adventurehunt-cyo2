@@ -404,11 +404,43 @@ class MapCreate {
     var sloc;
     for (var i = 0; i < this.stopmarkers.length; i++) {
       sloc = this.stopmarkers[i].position;
-      bounds.extend(loc)
+      bounds.extend(sloc)
     }
+    console.log('@@@@@@', this.stopmarkers, bounds)
     this.map.fitBounds(bounds)
-    this.map.setCenter(loc);
+    const stop = {
+      
+      position: loc,
+      
+      label: `Your new Search`,
+      map: this.map,
+      clickable: true,
+      
+      address: '',
+      meta: {},
+    };
+    var searchMarker = new this.gmap.Marker(stop);
 
+    const searchCircle = new this.gmap.Circle({
+      strokeColor: "#FF0000",
+      strokeOpacity: 0.8,
+      strokeWeight: 2,
+      fillColor: "#FF0000",
+      fillOpacity: 0.35,
+      map: this.map,
+      center: loc,
+      radius: 100,
+    });
+
+    setTimeout(() => {
+      searchMarker.setMap(null);
+      //searchCircle.setMap(null);
+    }, 2600);
+    this.gmap.event.addListener(searchCircle, 'click', () => {
+      searchCircle.setMap(null);
+    });
+    //this.map.setCenter(loc);
+    //this.map.setZoom(7);
     if (this.stopmarkers.length == 1) this.map.setZoom(6);
   }
 
