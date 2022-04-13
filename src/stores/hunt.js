@@ -159,7 +159,7 @@ export const useHunt = defineStore('hunt', {
       }
 
       await this.setTzIpGeo();
-      post.tz = this.wizard.locationTz.timezone || null;
+      post.tz = this.wizard.locationTz?.timezone || null;
       console.log('syncWizrd call', {post})
       try {
         await $ax.post('my_hunt/sync', post)
