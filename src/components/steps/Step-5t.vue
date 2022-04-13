@@ -113,7 +113,7 @@
             </div>
 
             <div class="w-full lg:w-3/4 2xl:w-4/5 lg:pl-20">
-                <div class="py-8 px-5 lg:px-10 bg-white rounded-lg w-full border border-light-gray pb-20">
+                <div class="py-8 px-5 lg:px-10 bg-white rounded-lg w-full border border-light-gray pb-20" style="min-height: 480px;">
                     <div class="mb-5">
                         <h1 class="text-2xl font-semibold tracking-tighter">Setup Teams</h1>
                         <p class="text-medium-gray mb-5">Create and Manage Teams for your Hunt players
@@ -149,7 +149,7 @@
                         </p>
                     </div>
 
-                    <div class="w-full">
+                    <div class="w-full clear-both">
                         <div class="gap-8">
                             <div class="p-5 border m-1 rounded" style="float:left; width: 48%"
                                 v-for="(t, idx) in teamLib.store.teamsData.teams" :key="idx"
@@ -324,7 +324,7 @@
                     @click="saveTeam(team, instagram)"
                     
                     >
-                    New Team
+                    Create Team
                     </button>
                 </div>
                 </div>

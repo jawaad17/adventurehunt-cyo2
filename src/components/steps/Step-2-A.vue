@@ -43,7 +43,22 @@
         </div>
         <div v-else class="lg:w-1/3 2xl:w-1/4 sidebar flex flex-col editmode">
           <Field type="text" name="" id="search-box" class="form-control" placeholder="Search for Location" />
-            <p v-if="cyoMapLib.store.getRoutesTotal() < 1" class="p-4 m-0 mt-3 border rounded">
+         <p class="text-right">
+             <a class="p-1 text-sm text-brand-red" 
+                title="Click to show/hide help." href="javascript:;" 
+                @click="howto = !howto" v-if="cyoMapLib.store.getRoutesTotal() > 0">How to add stops. <i class="fas fa-info-circle"></i></a>
+        </p>
+          <p v-show="howto"  class="p-4 m-0 mt-3 border rounded font-extralight" >
+              <a href="#" @click="howto = false" class="relative float-right -mt-3 text-gray-400" title="close help info.">
+                    x
+                </a>
+              <ul style="list-style: disc;" class="m-2 pl-4">
+                        <li class="pb-3">click on the <img alt="Vue logo" src="@/assets/images/star-marker.png" width="25" class="inline" /> icon, then click on "Add Stop" to use our suggested stop.</li>
+                        <li class="pb-3">use our "Search Location" tool, then click on the desired location on the map to add your first stop.</li>
+                        <li class="pb-3">drag the map to the desired part, then click on the map to add.</li>
+                    </ul>
+          </p>
+            <p v-if="cyoMapLib.store.getRoutesTotal() < 1"  class="p-4 m-0 mt-3 border rounded">
                 <strong>To add your first Stop, You can...</strong>
                     <ul style="list-style: disc;" class="m-2 pl-4">
                         <li class="pb-3">click on the <img alt="Vue logo" src="@/assets/images/star-marker.png" width="25" class="inline" /> icon, then click on "Add Stop" to use our suggested stop.</li>
@@ -482,10 +497,11 @@ export default {
         const id = hunt.getCurrentId();
         const huntData = hunt.$state?.currentHunt?.hunt || {};
         const huntStatus = huntData.my_status || null;
-
+        const howto = ref(false);
         //alert('e')
         console.log('vyomapstore', cyoMapStore, huntStatus, huntData)
         return {
+            howto,
             goStep3, mainContainer, substep, goToMapView, id, huntStatus, huntData,
             cyoMapLib, cyoMapStore, hunt, challenges, getSrc, pickedChallenge,
             isOpen,
