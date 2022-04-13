@@ -179,7 +179,10 @@
                                 
                             </div>
                         </div>
+
+                        <div style="clear: both;">&nbsp;</div>
                     </div>
+                    <div style="clear: both;">&nbsp;</div>
                     <div 
                         v-if="teamLib?.store?.teamsData?.available_players?.length > 0"
                         class="w-full clear-both pt-4">
