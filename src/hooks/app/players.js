@@ -70,7 +70,7 @@ class Players {
   check (idx) {
     var p = this.store.players[idx];
     if (p.ok != undefined && p.ok === false) {
-      alert('Make sure names are complete and Email is correct or a new one.')
+      alert('Make sure to add your members’ names and email addresses before continuing.')
     }
   }
 
