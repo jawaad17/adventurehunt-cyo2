@@ -116,7 +116,7 @@
                 <div class="py-8 px-5 lg:px-10 bg-white rounded-lg w-full border border-light-gray pb-20" style="min-height: 480px;">
                     <div class="mb-5">
                         <h1 class="text-2xl font-semibold tracking-tighter">Setup Teams</h1>
-                        <p class="text-medium-gray mb-5">Create and Manage Teams for your Hunt players
+                        <p class="text-medium-gray mb-5">Create and Manage Teams for your Hunt
                             
                             
                             <Popover class="inline">
