@@ -258,6 +258,9 @@ export default {
         isLoading.value = true;
         const id = hunt.getCurrentId();
         var url = `/app/view/${id}/2/a`;
+        if (saveForNow.value === true) {
+            data.saveForNow = true;
+        }
         data.huntVerificationType = challengeVerification.value;
         const ok = await logic.process(data, huntData.my_status);
         
