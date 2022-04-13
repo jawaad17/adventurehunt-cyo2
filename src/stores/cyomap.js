@@ -41,6 +41,9 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       }
       
     },
+    removeRoute (routeId) {
+      delete this.routes[routeId];
+    },
     getRoutesTotal() {
       return Object.keys(this.routes).length
     },

@@ -185,7 +185,7 @@ class MapCreate {
         //this.addStopMarker(pos, true);
         this.searchEl.value = '';
         this.map.setCenter(loc);
-        this.setSearchBounds(loc);
+        this.setSearchBounds(loc, places[0].name || null);
         /*
         places.forEach((place) => {
           if (!place.geometry || !place.geometry.location) {
@@ -396,7 +396,7 @@ class MapCreate {
     if (this.stopmarkers.length == 1) this.map.setZoom(10);
   }
 
-  setSearchBounds(loc) {
+  setSearchBounds(loc, name) {
     
     const bounds = new this.gmap.LatLngBounds()
     //loc = this.stopmarkers[i].position;
@@ -412,7 +412,7 @@ class MapCreate {
       
       position: loc,
       
-      label: `Your new Search`,
+      label: name || `Your new Search`,
       map: this.map,
       clickable: true,
       
@@ -422,10 +422,10 @@ class MapCreate {
     var searchMarker = new this.gmap.Marker(stop);
 
     const searchCircle = new this.gmap.Circle({
-      strokeColor: "#FF0000",
+      strokeColor: "#FFB74D",
       strokeOpacity: 0.8,
       strokeWeight: 2,
-      fillColor: "#FF0000",
+      fillColor: "#FFECB3",
       fillOpacity: 0.35,
       map: this.map,
       center: loc,
@@ -435,13 +435,13 @@ class MapCreate {
     setTimeout(() => {
       searchMarker.setMap(null);
       //searchCircle.setMap(null);
-    }, 2600);
+    }, 4000);
     this.gmap.event.addListener(searchCircle, 'click', () => {
       searchCircle.setMap(null);
     });
     //this.map.setCenter(loc);
     //this.map.setZoom(7);
-    if (this.stopmarkers.length == 1) this.map.setZoom(6);
+    if (this.stopmarkers.length == 0) this.map.setZoom(14);
   }
 
   addStopLines () {
@@ -529,7 +529,9 @@ class MapCreate {
     this.redoStopLines();
     this.updateStopMarkersIndex();
     this.store.$state.routes[marker.id] = null;
+    this.store.removeRoute(marker.id);
     delete this.store.$state.routes[marker.id];
+    console.log('removeStopMarker',this.store.$state);
     if (index < 1) {
       this.stopmarkers = [];
       this.store.$state.routes = {};
