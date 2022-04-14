@@ -88,7 +88,7 @@ class MapCreate {
     //if (!center) center = await this.getCenterViaBrowser();
     //console.log({zip, center, r: await this.getCenterViaBrowser()})
     
-    console.log('@@@@@', {center})
+    //console.log('@@@@@', {center})
     if (center) this.map.setCenter(center);
 
     this.initMapEvent();
@@ -116,7 +116,7 @@ class MapCreate {
       const total = stops.length;
       stops.forEach((route) => {
         pos = route.position;
-        console.log('~> init sync route', route)
+        //console.log('~> init sync route', route)
         this.addStopMarker(pos, route, {init: true, total});
       })
       this.initialRouteSyncing = new Date().getTime();
@@ -150,7 +150,7 @@ class MapCreate {
         self.store.$state.setupStopsOk = rGood;
         this.huntStore.wsave_stopsKv(this.store.$state.routes);
         this.huntStore.syncWizard('mapSync');
-        console.log('watch', rGood, self.store.$state.setupStopsOk, self.store.$state.routes)
+        //console.log('watch', rGood, self.store.$state.setupStopsOk, self.store.$state.routes)
       } else {
         console.log('~> Could be initial route sync, will not watch')
       }
@@ -168,7 +168,7 @@ class MapCreate {
     var smarkers = [];
     this.searchBox.addListener("places_changed", () => {
         const places = this.searchBox.getPlaces();
-        console.log('places', places)
+        //console.log('places', places)
         if (places.length == 0) {
           return;
         }
@@ -219,13 +219,13 @@ class MapCreate {
             postalCode: zip
           } 
         }, function(results, status) {
-          console.log({'xxxxresultsxxx': results})
+          //console.log({'xxxxresultsxxx': results})
           if (results == null) {
             return err( new Error('no location found from the given zipcode.'));
           }
           if (status == this_.gmap.GeocoderStatus.OK) {
             if (results[0]) {
-              console.log('zip is', results[0]);
+              //console.log('zip is', results[0]);
               //address = results[0].formatted_address;
               //marker.address = address;
               //this_.store.$state.routes[marker.id].address = address;
@@ -251,17 +251,17 @@ class MapCreate {
   }
 
   async getCenterViaBrowser() {
-    console.log('@getCenterViaBrowser');
+    //console.log('@getCenterViaBrowser');
     return new Promise((ok, err) => {
       try {
         
        navigator.geolocation.getCurrentPosition(position => {
-          console.log('@getCenterViaBrowser css', position);
+          //console.log('@getCenterViaBrowser css', position);
           var center = {
             lat: position.coords.latitude,
             lng: position.coords.longitude
           };
-          console.log('@getCenterViaBrowser c', center);
+          //console.log('@getCenterViaBrowser c', center);
           ok(center);
         }, function positionDenied() {
           ok(false)
@@ -313,7 +313,7 @@ class MapCreate {
   }
 
   addStopMarker(pos, routeData, initInfo) {
-    console.log('addStopMarker', pos, routeData)
+    //console.log('addStopMarker', pos, routeData)
     const ctr = this.stopmarkers.length + 1;
     const id = 'm:' + nanoid(8);
     var drg = true;
@@ -367,7 +367,7 @@ class MapCreate {
 
     if (dir) {
       setTimeout(() => {
-        console.log('start paths')
+       // console.log('start paths')
         this.showPathDirection();
       }, ts)
     }
@@ -377,11 +377,11 @@ class MapCreate {
     
     }, 800)
     
-    console.log('getCurrentRoute', this.store.getCurrentRoute())
+    //console.log('getCurrentRoute', this.store.getCurrentRoute())
   }
   
   setMapBounds(nolimit) {
-    console.log('setMapBounds', this.stopmarkers)
+    //console.log('setMapBounds', this.stopmarkers)
     if (!nolimit && this.stopmarkers.length < 3) return;
     var p, loc;
     const bounds = new this.gmap.LatLngBounds()
@@ -390,7 +390,7 @@ class MapCreate {
       //p = new this.gmap.LatLng(parseFloat(loc.lat), parseFloat(loc.lng));
       bounds.extend(loc)
     }
-    console.log('setMapBounds', bounds)
+    //console.log('setMapBounds', bounds)
     this.map.fitBounds(bounds)
 
     if (this.stopmarkers.length == 1) this.map.setZoom(10);
@@ -406,7 +406,7 @@ class MapCreate {
       sloc = this.stopmarkers[i].position;
       bounds.extend(sloc)
     }
-    console.log('@@@@@@', this.stopmarkers, bounds)
+    //console.log('@@@@@@', this.stopmarkers, bounds)
     this.map.fitBounds(bounds)
     const stop = {
       
@@ -457,7 +457,7 @@ class MapCreate {
 
   stopMarkerDrag (ev, marker) {
     //const pos = {lat: event.latLng.lat(), lng: event.latLng.lng()};
-    console.log(marker.position, marker.index);
+    //console.log(marker.position, marker.index);
     this.setCurrent(marker);
     this.setAddress(marker);
     this.stoplines[marker.index] = marker.position;
@@ -477,7 +477,7 @@ class MapCreate {
 
   stopMarkerClick (ev, marker) {
     this.setCurrent(marker);
-    console.log('stopMarkerClick', marker)
+    //console.log('stopMarkerClick', marker)
     if (marker.address == '' 
         && $cyoMapLib.store.$state.focusedRoute.address != ''
         && $cyoMapLib.store.$state.focusedRoute.id == marker.id) {
@@ -517,26 +517,29 @@ class MapCreate {
       const index = $$('.stop-marker-box')[0].getAttribute('data-index') * 1;
 
       const link = $$(`.stop-marker-box[data-index="${index}"] a.del`)[0];
-      console.log('infowin', index, link);
+      //console.log('infowin', index, link);
     });
   }
 
   removeStopMarker (index) {
-    console.log('remo', index);
+    //console.log('remo', index);
     var marker = this.stopmarkers[index];
     this.stopmarkers[index].setMap(null);
     this.stopmarkers.splice(index, 1);
     this.redoStopLines();
     this.updateStopMarkersIndex();
+    
     this.store.$state.routes[marker.id] = null;
-    this.store.removeRoute(marker.id);
+    //this.store.removeRoute(marker.id);
     delete this.store.$state.routes[marker.id];
-    console.log('removeStopMarker',this.store.$state);
-    if (index < 1) {
+    //console.log('removeStopMarker', marker.id, this.store.$state.routes);
+    
+    if (this.store.$state.routes.length < 1) {
+    //if (index < 1) {
       this.stopmarkers = [];
       this.store.$state.routes = {};
       this.huntStore.$state.focusedRoute = {};
-      this.huntStore.wsave_stopsKv({reset: true});
+      this.huntStore.wsave_stopsKv({reset: true, stops_cleared:true});
       this.huntStore.syncWizard('mapSync');
     } else {
       if(this.stopmarkers[index - 1]) {
@@ -548,7 +551,7 @@ class MapCreate {
     
     this.clearAllDirectionPath();
     setTimeout(() => {
-      this.showPathDirection();
+      //this.showPathDirection();
     }, 500)
   }
 
@@ -560,7 +563,7 @@ class MapCreate {
       locs.push(m.position);
     });
     this.stoplines = locs;
-    console.log('stops', this.stoplines, this.stopmarkers)
+    //console.log('stops', this.stoplines, this.stopmarkers)
     setTimeout(() => {
       this.stopPolyline = new this.gmap.Polyline({strokeColor: this.stoplineColor });
       this.stopPolyline.setPath(this.stoplines);
@@ -631,7 +634,8 @@ class MapCreate {
 
   
   showDirectionPath (start, end, mStart, mEnd) {
-    console.log('show directions')
+    return;
+    //console.log('show directions')
     const dopts = {
       suppressMarkers: true,
       preserveViewport: true,
@@ -686,13 +690,15 @@ class MapCreate {
   }
 
   clearAllDirectionPath() {
-    console.log('clearAllDirectionPath', this.directionlines, this.directionPathRenders)
+    //console.log('clearAllDirectionPath', this.directionlines, this.directionPathRenders)
     for (var i=0; i < this.directionlines.length; i++) {
       this.directionlines[i].setMap(null);
     }
     this.directionlines = [];
   }
   createPathDirection () {
+    console.log('no more direction path')
+    return;
     console.log('~createPathDirection', this.stopmarkers.length)
     if (this.stopmarkers.length < 2) return;
     var dirPath, dir = null, s, e;
@@ -724,7 +730,7 @@ class MapCreate {
   }
 
   async getSuggestions(pos, dist) {
-    console.log('getSuggestion', pos);
+    //console.log('getSuggestion', pos);
     if (!dist) dist = 30;
     const {lat, lng} = pos;
     var url = `my_hunt/nearby?lat=${lat}&lng=${lng}&distance=${dist}`;
@@ -735,12 +741,12 @@ class MapCreate {
       console.log(e)
     }
     
-    console.log('getSuggestion', d);
+    //console.log('getSuggestion', d);
   }
 
   fitAllStops() {
     var bounds = new this.gmap.LatLngBounds();
-    console.log('fitAllStops', this.stopmarkers)
+    //console.log('fitAllStops', this.stopmarkers)
     var markers = this.stopmarkers;
     if (markers.length > 0) { 
         for (var i = 0; i < markers.length; i++) {
@@ -770,7 +776,7 @@ class MapCreate {
 
   async showSuggestionMarkers () {
     var mapCenter = this.map.getCenter();
-    console.log({mapCenter})
+    //console.log({mapCenter})
     if (mapCenter) {
       const {lat, lng} = mapCenter;
     
@@ -779,9 +785,9 @@ class MapCreate {
         lng: lng()
       };
       const dist = getMapViewableRadius(this.map);
-      console.log('map center is ', pos, dist, this.suggestmarkers);
+      //console.log('map center is ', pos, dist, this.suggestmarkers);
       var data = await this.getSuggestions(pos, dist);
-      console.log('toggleSuggestions', data)
+      //console.log('toggleSuggestions', data)
       if (data.data && data.status == 'success') {
         this.makeSuggestionMarkers(data.data);
       }
@@ -824,7 +830,7 @@ class MapCreate {
   makeSuggestionMarkers (data) {
     this.resetSuggestionMarkers();
     
-    console.log('makeSuggestionMarkers', data)
+    //console.log('makeSuggestionMarkers', data)
   
     const suggs = []; var m, marker = getIcon('star-square', {
       fillColor: '#FF2E2E',
@@ -854,7 +860,7 @@ class MapCreate {
       this.suggestmarkers.push(m)
       this.addSuggestionMarkerListener(m)
       //suggs.push(m);
-      console.log('makeSuggestionMarkers', m)
+      //console.log('makeSuggestionMarkers', m)
     });
   
     //mapStore.$state.suggestions = suggs;
@@ -863,7 +869,7 @@ class MapCreate {
   resetSuggestionMarkers () {
     //const mapStore = useMap();
     if (this.suggestmarkers.length > 0) {
-      console.log('resetting')
+     // console.log('resetting')
       
       for (let i = 0; i < this.suggestmarkers.length; i++) {
         //if (markers[i].setMap) 
@@ -872,12 +878,12 @@ class MapCreate {
       }
   
       this.suggestmarkers = [];
-      console.log('resetting done')
+      //console.log('resetting done')
     }
   }
 
   selectStop (stop, $ev) {
-    console.log(this.stopmarkers)
+    //console.log(this.stopmarkers)
     if (stop != '') {
       var ii = parseInt(stop) - 1;
       this.gmap.event.trigger(this.stopmarkers[ii], 'click')

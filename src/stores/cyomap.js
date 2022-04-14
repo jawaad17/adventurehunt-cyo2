@@ -42,9 +42,13 @@ export const useCyoMapStore = defineStore('cyomapstore', {
       
     },
     removeRoute (routeId) {
-      delete this.routes[routeId];
+      //this.routes[routeId] = null;
+      //delete this.routes[routeId];
+
+      //console.log('removeRoute>>>>', this.routes);
     },
     getRoutesTotal() {
+      //console.log('getRoutesTotal @@@@@@@', this.routes, Object.keys(this.routes).length)
       return Object.keys(this.routes).length
     },
     reviewRoutes () {
@@ -63,7 +67,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
         r = this.routes[id];
         ok = this.checkRouteIfOk(r);
         if (!ok) {
-          console.log('checkRouteIfOk', r)
+          //console.log('checkRouteIfOk', r)
           this.setupStopsOk = false;
           
           //return false;
@@ -91,7 +95,7 @@ export const useCyoMapStore = defineStore('cyomapstore', {
     },
 
     checkRouteIfOk (r) {
-      console.log('checkRouteIfOk', r)
+      //console.log('checkRouteIfOk', r)
       var notOk = 0;
       if (!r.clue || r.clue == '') {
         this.setupStopIssue.push(`Stops #${r.ctr} is missing a clue.`);
