@@ -36,7 +36,8 @@
                 <ul class="static">
                     <li v-for="item in steps" :key="item.name">
                         <Popover class="relative">
-                        <h3>{{ item.name }} <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>{{ item.name }}
+                            <PopoverButton @mouseout="close(item)" @mouseover="open(item)"><i class="fas fa-info-circle"></i></PopoverButton></h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -46,7 +47,7 @@
                             leave-from-class="translate-y-0 opacity-100"
                             leave-to-class="translate-y-1 opacity-0"
                         >
-                            <PopoverPanel class="tooltip">
+                            <PopoverPanel  v-if="item.open" static class="tooltip">
                                 <p>{{ item.description }}</p>
                             </PopoverPanel>
                         </transition>
@@ -70,35 +71,50 @@
 
 <script>
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
+import { ref } from 'vue'
 
 export default {
 
     components: { Popover, PopoverButton, PopoverPanel},
     props: ['id'],
     setup() {
-        return {
-        steps: [
+        function open(item) {
+           item.open = true
+        }
+
+        function close (item) {
+            item.open = false
+        }
+
+        const steps = ref([
             {
             name: 'Add Your Hunt (event) Info',
             description: 'Name your Hunt, choose start date & time, set Hunt password',
+            open: false
             },
             {
             name: 'Setup Your Stops, Clues & Challenges',
             description: 'We offer thousands of existing stops and clues plus plenty of tips to guide you to create your own',
+            open: false
             },
             {
             name: 'Add Your Challenges',
             description: 'We have over 100 to choose from, or you can add your own',
+            open: false
             },
             {
             name: 'Test Your Hunt',
             description: 'Before releasing your Hunt live to your group, you are required to test it.',
+            open: false
             },
             {
             name: 'Add Your Group Members',
             description: 'Names & emails',
+            open: false
             },
-        ],
+        ]);
+        return {
+            open, close, steps
         }
     },
 }

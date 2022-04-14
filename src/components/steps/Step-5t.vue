@@ -5,111 +5,7 @@
     <div class="w-10/12 mx-auto py-8">
         <div class="flex flex-col lg:flex-row">
             <div class="w-full lg:w-1/4 2xl:w-1/5">
-                <div class="steps">
-                    <ul>
-                        <div class="step-line" style="height: 80%;"></div>
-                        <li class="active">
-                            <Popover class="relative">
-                            <h3>
-                                <a :href="baseurl + '1'">Update Your Hunt (event) Info</a>
-                                <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
-
-                            <transition
-                                enter-active-class="transition duration-200 ease-out"
-                                enter-from-class="translate-y-1 opacity-0"
-                                enter-to-class="translate-y-0 opacity-100"
-                                leave-active-class="transition duration-150 ease-in"
-                                leave-from-class="translate-y-0 opacity-100"
-                                leave-to-class="translate-y-1 opacity-0"
-                            >
-                                <PopoverPanel class="tooltip">
-                                    <p>Name your Hunt, choose start date & time, set Hunt password</p>
-                                </PopoverPanel>
-                            </transition>
-                            </Popover>
-                        </li>
-
-                        <li class="active">
-                            <Popover class="relative">
-                            <h3>
-                                <a :href="baseurl + '2/b'">View Hunt Stops & Clues</a>
-                                <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
-
-                            <transition
-                                enter-active-class="transition duration-200 ease-out"
-                                enter-from-class="translate-y-1 opacity-0"
-                                enter-to-class="translate-y-0 opacity-100"
-                                leave-active-class="transition duration-150 ease-in"
-                                leave-from-class="translate-y-0 opacity-100"
-                                leave-to-class="translate-y-1 opacity-0"
-                            >
-                                <PopoverPanel class="tooltip">
-                                    <p>We offer thousands of existing stops and clues plus plenty of tips to guide you to create your own</p>
-                                </PopoverPanel>
-                            </transition>
-                            </Popover>
-                        </li>
-
-                        <li class="active">
-                            <Popover class="relative">
-                            <h3>
-                                <a :href="baseurl + '2/b'">View Stop Challenges</a>
-                                <PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
-
-                            <transition
-                                enter-active-class="transition duration-200 ease-out"
-                                enter-from-class="translate-y-1 opacity-0"
-                                enter-to-class="translate-y-0 opacity-100"
-                                leave-active-class="transition duration-150 ease-in"
-                                leave-from-class="translate-y-0 opacity-100"
-                                leave-to-class="translate-y-1 opacity-0"
-                            >
-                                <PopoverPanel class="tooltip">
-                                    <p>We have over 100 to choose from, or you can add your own</p>
-                                </PopoverPanel>
-                            </transition>
-                            </Popover>
-                        </li>
-
-                        <li class="active">
-                            <Popover class="relative">
-                            <h3>Test Your Hunt<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
-
-                            <transition
-                                enter-active-class="transition duration-200 ease-out"
-                                enter-from-class="translate-y-1 opacity-0"
-                                enter-to-class="translate-y-0 opacity-100"
-                                leave-active-class="transition duration-150 ease-in"
-                                leave-from-class="translate-y-0 opacity-100"
-                                leave-to-class="translate-y-1 opacity-0"
-                            >
-                                <PopoverPanel class="tooltip">
-                                    <p>Before releasing your Hunt live to your group, you are required to test it.</p>
-                                </PopoverPanel>
-                            </transition>
-                            </Popover>
-                        </li>
-
-                        <li class="active">
-                            <Popover class="relative">
-                            <h3><a :href="baseurl + '5'">Setup Members & Teams</a><PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
-
-                            <transition
-                                enter-active-class="transition duration-200 ease-out"
-                                enter-from-class="translate-y-1 opacity-0"
-                                enter-to-class="translate-y-0 opacity-100"
-                                leave-active-class="transition duration-150 ease-in"
-                                leave-from-class="translate-y-0 opacity-100"
-                                leave-to-class="translate-y-1 opacity-0"
-                            >
-                                <PopoverPanel class="tooltip">
-                                    <p>Add members and create Teams</p>
-                                </PopoverPanel>
-                            </transition>
-                            </Popover>
-                        </li>
-                    </ul>
-                </div>
+                <SideBarFinal />
             </div>
 
             <div class="w-full lg:w-3/4 2xl:w-4/5 lg:pl-20">
@@ -199,6 +95,12 @@
                     <a :href="`${baseurl}5`" class="btn btn-link">
                         <i class="fas fa-arrow-left mr-5"></i>
                         Back to Members
+
+
+                        </a>
+                        <a href="/app" class="btn btn-primary float-right">
+                        
+                        Save <i class="fas fa-save ml-5"></i>
 
 
                         </a>
@@ -482,10 +384,12 @@ import HeaderLogo from '@/components/steps/HeaderLogo.vue';
 import { playerLib } from '@/hooks/app/players';
 import { teamLib } from '@/hooks/app/teams';
 import Btn from '@/components/Btn.vue'
+import SideBarFinal from '@/components/steps/SideBarFinal.vue';
 
 export default {
-    name: "Step-5",
+    name: "Step-5t",
     components: {
+        SideBarFinal,
         Btn,
         HeaderLogo,
         Popover, 
