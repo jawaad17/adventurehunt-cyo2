@@ -431,6 +431,8 @@ export default {
             setTimeout(()=> {
                 console.log('mainContainer', mainContainer._value.clientHeight)
                 cyoMapLib.store.$state._height = mainContainer._value.clientHeight
+
+                cyoMapLib.store.reviewRoutes();
             }, 2000)
         })
         const closeModal = () => {
