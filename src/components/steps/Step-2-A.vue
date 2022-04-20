@@ -426,6 +426,7 @@ export default {
 
         onMounted(() => {
             const cyoMapStore = useCyoMapStore();
+            cyoMapLib.store.reviewRoutes();
             //const el = document.querySelector('#mainContainer')
             //cyoMapLib.store.$state._height = el.clientHeight
             setTimeout(()=> {
