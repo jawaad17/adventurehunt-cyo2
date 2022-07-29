@@ -129,7 +129,9 @@
 
                 <div class="form-group mb-5">
                     <Popover class="relative info">
-                        <h3>Add Clue to Stop {{cyoMapLib.store.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton></h3>
+                        <h3>Add Clue to Stop {{cyoMapLib.store.$state.focusedRoute.ctr}}<PopoverButton><i class="fas fa-info-circle"></i></PopoverButton>
+                        
+                        </h3>
 
                         <transition
                             enter-active-class="transition duration-200 ease-out"
@@ -153,10 +155,12 @@
                     
                     <textarea 
                       @change="cyoMapLib.store.setRouteData(cyoMapLib.store.$state.focusedRoute.id, 'clue', $event.target.value)"
+                      @keypress="maxTextForClue($event, $event.target.value)"
                       v-model="cyoMapLib.store.$state.focusedRoute.clue"
                       >
                       
                     </textarea>
+                    <p style="font-size: 0.8em;">remaining characters: <b>{{(200 - (cyoMapLib.store.$state.focusedRoute.clue.length*1))}}</b></p>
 
                     
                 </div>
@@ -496,6 +500,15 @@ export default {
             const url = `/app/view/${id}/2/b`;
             router.push(url);
         }
+        function maxTextForClue(ev, str) {
+            //console.log({masx: str, tt: str.length})
+            if(str.length >= 200) {
+                ev.preventDefault();
+                if (str.length > 200) {
+                    ev.target.value = ev.target.value.substring(0, 200)
+                }
+            }
+        }
 
         const id = hunt.getCurrentId();
         const huntData = hunt.$state?.currentHunt?.hunt || {};
@@ -510,7 +523,8 @@ export default {
             isOpen,
             closeModal,
             openModal,
-            setChallenge, setChallengeCustom, setChallengePoint, addChallenge, removeChallenge
+            setChallenge, setChallengeCustom, setChallengePoint, addChallenge, removeChallenge,
+            maxTextForClue
         }
     },
 }
