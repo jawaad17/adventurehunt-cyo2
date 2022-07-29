@@ -40,12 +40,99 @@
             Copyright 2021. Adventure Hunt. All Rights Reserved.
         </p>
     </div>
+
+
+    <TransitionRoot appear :show="isOpenConfirmTestmode" as="template">
+        <Dialog as="div" @close="closeConfirmTestmode">
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="min-h-screen px-4 text-center">
+            <TransitionChild
+                as="template"
+                enter="duration-300 ease-out"
+                enter-from="opacity-0"
+                enter-to="opacity-100"
+                leave="duration-200 ease-in"
+                leave-from="opacity-100"
+                leave-to="opacity-0"
+            >
+                <DialogOverlay class="fixed inset-0 bg-dark-gray opacity-70" />
+            </TransitionChild>
+
+            <span class="inline-block h-screen align-middle" aria-hidden="true">
+                &#8203;
+            </span>
+
+            <TransitionChild
+                as="template"
+                enter="duration-300 ease-out"
+                enter-from="opacity-0 scale-95"
+                enter-to="opacity-100 scale-100"
+                leave="duration-200 ease-in"
+                leave-from="opacity-100 scale-100"
+                leave-to="opacity-0 scale-95"
+            >
+                <div
+                class="inline-block w-full max-w-screen-md p-6 my-8 text-left align-middle transition-all transform bg-white shadow-default"
+                >
+                <a href="#" @click="closeConfirmTestmode" class="text-white absolute -top-7 right-0">
+                    <img src="@/assets/images/icon-close.svg" alt="">
+                </a>
+
+                <DialogTitle
+                    as="h3"
+                    class="text-xl text-brand-red font-semibold tracking-tighter leading-6 text-center mb-8"
+                >
+                    Hunt is now in Test Mode.
+                </DialogTitle>
+
+                <div class="challenge-categories flex flex-wrap items-center justify-center gap-4">
+                    
+                    <p>
+                        You may now test your Hunt by using our free app, available on iOS and Android. You will login using your registered email and your Hunt password. You may test and retest your Hunt as many times as you want before proceeding.
+
+                    </p>
+                    <p>
+
+Please note: you will not be able to skip stops while testing so give your pins plenty of space to ping as each participant's cell service is different. You need a minimum distance of 150 feet between stops. Indoor stops are also discouraged. Please double-check your work before starting your test.
+                    </p>
+                   
+                </div>
+                
+                <div class="mt-4 text-center clear-both pt-10">
+                    <button
+                    type="button"
+                    class="btn "
+                    :class="{
+                         'btn-transparent': redirecting, 
+                         'btn-primary': !redirecting
+                         }"
+                    @click="confirmTestMode()"
+                    
+                    >
+                    <span v-if="redirecting">
+                        redirecting to home
+                    </span>
+                    <span v-else>Continue</span>
+                    </button>
+                </div>
+                </div>
+            </TransitionChild>
+            </div>
+        </div>
+        </Dialog>
+    </TransitionRoot>
 </client-only>
 </template>
 
 <script>
 import { ref } from 'vue'
-import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption, } from '@headlessui/vue'
+import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption, 
+       Dialog,
+        DialogOverlay,
+        DialogTitle,
+                TransitionRoot,
+        TransitionChild,
+} from '@headlessui/vue'
 import { Field, useForm } from 'vee-validate'
 import SideBar from '@/components/steps/SideBar.vue';
 import { useRouter } from 'vue-router';
@@ -63,13 +150,21 @@ export default {
         Field,
         RadioGroup,
         RadioGroupLabel,
-        RadioGroupOption
+        RadioGroupOption,
+               Dialog,
+        DialogOverlay,
+        DialogTitle,
+                TransitionRoot,
+        TransitionChild,
     },
 
     setup() {
         const huntStore = useHunt();
         const router = useRouter();
         const tested = ref('')
+        const isOpenConfirmTestmode = ref(false);
+        const redirecting = ref(false);
+
         async function continueWizard() {
             if (!tested.value) {
                 return alert('Please confirm that you have fully tested the Hunt.')
@@ -82,19 +177,40 @@ export default {
             }
 
         }
-        async function testHunt () {
+        function redirectToHome() {
             const id = huntStore.getCurrentId();
-            const testMode = await huntStore.syncWizardPicked({'testmode': true}, ['stops']);
             const url = `/app/view/${id}/1?testmode=1`;
+            redirecting.value = true;
+            location.href = url;
+        }
+
+        async function testHunt () {
+            isOpenConfirmTestmode.value = true
+            //router.push(url);
+
+            const testMode = await huntStore.syncWizardPicked({'testmode': true}, ['stops']);
+            
             console.log({testMode})
             if (testMode) {
-                alert('Hunt details saved for testing.');
-                location.href = url;
+                setTimeout(() => {
+                    redirecting.value = true;
+                }, 25000);
+                setTimeout(() => {
+                    redirectToHome()
+                }, 30000);
+
             }
-            //router.push(url);
+        }
+        async function confirmTestMode() {
+            redirectToHome();
+        }
+        function closeConfirmTestmode() {
+            isOpenConfirmTestmode.value = false
         }
         return { 
-            tested, continueWizard, testHunt
+            tested, continueWizard, testHunt, confirmTestMode, 
+            isOpenConfirmTestmode, closeConfirmTestmode,
+            redirecting
         }
     },
 }
