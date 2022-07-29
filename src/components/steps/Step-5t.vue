@@ -11,7 +11,9 @@
             <div class="w-full lg:w-3/4 2xl:w-4/5 lg:pl-20">
                 <div class="py-8 px-5 lg:px-10 bg-white rounded-lg w-full border border-light-gray pb-20" style="min-height: 480px;">
                     <div class="mb-5">
-                        <h1 class="text-2xl font-semibold tracking-tighter">Setup Teams</h1>
+                        <h1 class="text-2xl font-semibold tracking-tighter">Setup Teams </h1>
+                        <p><span style=" font-size: 0.8em; font-weight: normal;">Adventure Hunt is played in teams of 2-4 people. All teams created will need to have 2-4 participants.</span> </p>
+                            
                         <p class="text-medium-gray mb-5">Create and Manage Teams for your Hunt
                             
                             
@@ -163,6 +165,8 @@
                     class="text-xl text-brand-red font-semibold tracking-tighter leading-6 text-center mb-8"
                 >
                     Create New Team
+                    <p style="padding: 5px 0; color: gray; font-size: 0.7em; font-weight: normal; "><span style="">Adventure Hunt is played in teams of 2-4 people. All teams created will need to have 2-4 participants.</span> </p>
+                            
                 </DialogTitle>
 
                 <div class="challenge-categories flex flex-wrap items-center justify-center gap-4">
