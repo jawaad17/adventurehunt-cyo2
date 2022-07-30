@@ -27,7 +27,7 @@
                 <div class="py-8 px-5 lg:px-10 bg-white rounded-lg w-full border border-light-gray">
                     <div class="mb-5">
                         <h1 class="text-2xl font-semibold tracking-tighter">Add your hunt info
-                            <span v-if="huntData.my_status == 'testmode'" title="Hunt saved for testing" class="float-right bg-red text-white py-1 px-2 rounded text-xs font-bold ml-1">Test mode</span>
+                            <span v-if="huntData.my_status == 'testmode'" title="To test, download the Adventure Hunt app for iOS or Android and login using your email nd password you just set up." class="float-right bg-red text-white py-1 px-2 rounded text-xs font-bold ml-1">Test mode</span>
                             <span v-if="huntData.my_status == 'steps_completed'" title="Hunt finalized." class="float-right bg-red text-white py-1 px-2 rounded text-xs font-bold ml-1">Finalized</span>
                         </h1>
                         <p class="text-medium-gray">Name your Hunt, choose start date & time, set Hunt password.</p>

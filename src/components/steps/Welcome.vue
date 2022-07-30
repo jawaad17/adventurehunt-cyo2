@@ -93,7 +93,7 @@ export default {
             open: false
             },
             {
-            name: 'Setup Your Stops, Clues & Challenges',
+            name: 'Setup Your Stops and Clues',
             description: 'We offer thousands of existing stops and clues plus plenty of tips to guide you to create your own',
             open: false
             },

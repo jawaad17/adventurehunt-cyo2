@@ -20,7 +20,7 @@
           <button class="btn btn-transparent" title="Show (zoom to) all stops in the map area."
             @click="cyoMapLib.fitAllStops()"
             style="font-weight:bold; box-shadow: rgba(0, 0, 0, 0.3) 0px 6px 4px -1px;
-            font-size: 1em; background: #fff; padding: .5rem; margin: 10px;">Show all stops</button>
+            font-size: 1em; background: #fff; padding: .5rem; margin: 10px;">Show my stops</button>
           
 
       
