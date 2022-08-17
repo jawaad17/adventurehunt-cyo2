@@ -160,7 +160,7 @@
                       >
                       
                     </textarea>
-                    <p style="font-size: 0.8em;">remaining characters: <b>{{(200 - (cyoMapLib.store.$state.focusedRoute.clue.length*1))}}</b></p>
+                    <p style="font-size: 0.8em;">remaining characters: <b>{{(200 - ((cyoMapLib.store.$state.focusedRoute?.clue) ? cyoMapLib.store.$state.focusedRoute?.clue?.length*1 : 0))}}</b></p>
 
                     
                 </div>
