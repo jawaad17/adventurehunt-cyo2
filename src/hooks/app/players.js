@@ -33,7 +33,7 @@ class Players {
     this.initDone = false;
     this.initPlayersFromHunt();
     if (this.store.players.length < 1) {
-      for(var i=0; i < 3; i++) {
+      for(var i=1; i < 2; i++) {
         this.store.players.push({firstname: '', lastname: '', email:''})
       }
     }
@@ -140,7 +140,7 @@ class Players {
     const total = this.store.players.length;
     this.huntStore.$state.wizard.players = [...[], ...this.store.players]
     console.log(this.huntStore.$state)
-    return maxp == total;
+    return maxp <= total;
   }
 
   removeBlankRows() {

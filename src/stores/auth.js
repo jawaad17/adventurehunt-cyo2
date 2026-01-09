@@ -105,7 +105,16 @@ async function login (data) {
       method: 'post',
       url: `${apiuri}/auth/login`,
       data: `identity=${data.identity}&password=${data.password}&userinfo=true`,
-      config:  { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+      headers: { 
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Accept': 'application/json'
+      },
+      withCredentials: true,
+      maxRedirects: 5,
+      validateStatus: function (status) {
+        // Accept status codes 200-399 (including redirects)
+        return status >= 200 && status < 400;
+      }
     })
     var reply = resp.data;
     if (reply.status === 'error') {
