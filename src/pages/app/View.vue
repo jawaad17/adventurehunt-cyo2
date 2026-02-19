@@ -16,7 +16,7 @@
 </template>
 <script>
   import { watch, onMounted } from 'vue';
-  import { useRoute, useRouter } from 'vue-router';
+  import * as VueRouter from 'vue-router';
   import { useHunt } from '@/stores/hunt';
   import { useRouteParams } from '@/hooks/route-params';
   import Welcome from '@/components/steps/Welcome.vue';
@@ -33,8 +33,8 @@
     },
     async setup() {
       const hunt = useHunt();
-      const route = useRoute();
-      const router = useRouter();
+      const route = VueRouter.useRoute();
+      const router = VueRouter.useRouter();
 
       const id = useRouteParams('id', async (upId) => {
         await hunt.initHunt(upId);
