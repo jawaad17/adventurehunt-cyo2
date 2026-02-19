@@ -27,25 +27,27 @@
                         
                         <div v-for="(player, idx) in playerLib.store.players" :key="idx"
                         class="flex w-full gap-5 items-center"
-                        :class="{'has-issue': player.ok != undefined && player.ok == false}"
+                        :class="{'has-issue': player.ok != undefined && player.ok == false, 'opacity-75': player.order_info}"
                         >
                             <div class="form-group w-1/4 flex-shrink-0">
-                                
-                                <input type="text" :value="player.firstname" 
+                                <input type="text" :value="player.firstname"
                                 class="form-control" :placeholder="`Player `+ (idx+1)"
-                                @keyup="playerLib.add(idx, {firstname: $event.target.value})">
+                                :readonly="!!player.order_info"
+                                @keyup="!player.order_info && playerLib.add(idx, {firstname: $event.target.value})">
                             </div>
                             <div class="form-group w-1/4 flex-shrink-0">
-                                <input type="text" :value="player.lastname" 
+                                <input type="text" :value="player.lastname"
                                 class="form-control"
-                                 @keyup="playerLib.add(idx, {lastname: $event.target.value})">
+                                :readonly="!!player.order_info"
+                                @keyup="!player.order_info && playerLib.add(idx, {lastname: $event.target.value})">
                             </div>
                             <div class="form-group w-1/4 flex-shrink-0" >
                                 <input type="text" :value="player.email" class="form-control"
-                                @keyup="playerLib.add(idx, {email: $event.target.value})" @blur="playerLib.check(idx)">
+                                :readonly="!!player.order_info"
+                                @keyup="!player.order_info && playerLib.add(idx, {email: $event.target.value})" @blur="!player.order_info && playerLib.check(idx)">
                             </div>
                             <div class="form-group w-1/4 flex-shrink-0 mt-2">
-                                <button @click="playerLib.remove(idx)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15"><path id="Icon_material-close" data-name="Icon material-close" d="M22.5,9.011,20.989,7.5,15,13.489,9.011,7.5,7.5,9.011,13.489,15,7.5,20.989,9.011,22.5,15,16.511,20.989,22.5,22.5,20.989,16.511,15Z" transform="translate(-7.5 -7.5)" fill="#9da5ad"/></svg></button>
+                                <button v-if="!player.order_info" type="button" @click="playerLib.remove(idx)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15"><path id="Icon_material-close" data-name="Icon material-close" d="M22.5,9.011,20.989,7.5,15,13.489,9.011,7.5,7.5,9.011,13.489,15,7.5,20.989,9.011,22.5,15,16.511,20.989,22.5,22.5,20.989,16.511,15Z" transform="translate(-7.5 -7.5)" fill="#9da5ad"/></svg></button>
                             </div>
                         </div>
 

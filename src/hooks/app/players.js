@@ -32,6 +32,14 @@ class Players {
   init () {
     this.initDone = false;
     this.initPlayersFromHunt();
+    this.removeBlankRows();
+
+    // Remove entries where firstname, lastname and email are all empty
+    this.store.players = this.store.players.filter((p) => {
+      const allEmpty = !(p.firstname || '').trim() && !(p.lastname || '').trim() && !(p.email || '').trim();
+      return !allEmpty;
+    });
+
     if (this.store.players.length < 1) {
       for(var i=1; i < 2; i++) {
         this.store.players.push({firstname: '', lastname: '', email:''})
@@ -46,8 +54,14 @@ class Players {
     var k, p;
     if (players) {
       players.forEach((p) => {
-        if (p.email.indexOf('+bot') < 0 && p.order_info == null) {
-          this.store.players.push({firstname: p.first_name, lastname: p.last_name, email: p.email, team: p.team_id})
+        if (p.email.indexOf('+bot') < 0) {
+          this.store.players.push({
+            firstname: p.first_name,
+            lastname: p.last_name,
+            email: p.email,
+            team: p.team_id,
+            order_info: p.order_info || null
+          });
         }
       })
     }
@@ -56,7 +70,10 @@ class Players {
   createPlayersObj () {
     const playersObj = {};
     this.store.players.forEach((p) => {
-      if (p.email != '') playersObj[p.email] = p;
+      // Skip players with order_info — they are already ordered and not editable
+      if (p.email !== '' && !p.order_info) {
+        playersObj[p.email] = p;
+      }
     })
     return playersObj;
   }
@@ -75,6 +92,8 @@ class Players {
   }
 
   add (idx, obj) {
+    const p = this.store.players[idx];
+    if (p && p.order_info) return; // do not edit players with order_info
     console.log({idx, obj})
     for (var k in obj) {
       this.store.players[idx][k] = obj[k]
@@ -86,7 +105,9 @@ class Players {
     }
   }
   remove (idx) {
-    this.store.players.splice(idx, 1)
+    const p = this.store.players[idx];
+    if (p && p.order_info) return; // do not remove players with order_info
+    this.store.players.splice(idx, 1);
   }
 
   addAnother () {

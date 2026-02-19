@@ -21,6 +21,29 @@ export const routes = [
     // component: () => import('./views/About.vue')
   },
   {
+    path: '/races/view/:id/:step?/:sub?',
+    meta: {auth: true},
+    redirect: (to) => {
+      // Check if hash contains #tid-{team}-{stop}, redirect to checklist page
+      if (to.hash && to.hash.indexOf('#tid-') > -1) {
+        const ids = to.hash.substring(1).split('-');
+        if (ids.length >= 3 && ids[2] !== undefined) {
+          const teamId = ids[1];
+          const stopId = ids[2];
+          return `/app/checklist/${to.params.id}/${stopId}/${teamId}`;
+        }
+      }
+      // Otherwise redirect to /app/view with same params and preserve hash
+      const path = `/app/view/${to.params.id}${to.params.step ? '/' + to.params.step : ''}${to.params.sub ? '/' + to.params.sub : ''}`;
+      return { path, hash: to.hash };
+    }
+  },
+  {
+    path: '/app/checklist/:raceId/:stopId/:teamId',
+    meta: {auth: true},
+    component: () => import('@/pages/app/StopTeamChecklist.vue'),
+  },
+  {
     path: '/app',
     meta: {auth: true},
     component: () => import('@/pages/app/Base.vue'),

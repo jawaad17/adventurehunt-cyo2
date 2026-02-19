@@ -15,7 +15,8 @@
 
 </template>
 <script>
-  import { watch } from 'vue';
+  import { watch, onMounted } from 'vue';
+  import { useRoute, useRouter } from 'vue-router';
   import { useHunt } from '@/stores/hunt';
   import { useRouteParams } from '@/hooks/route-params';
   import Welcome from '@/components/steps/Welcome.vue';
@@ -47,69 +48,39 @@
       });
 
       await hunt.initHunt(id.value);
-     /* if (!step.value && !hunt.$state.wizard) {
-        step.value = 'welcome';
-      }
-*/
 
-      // Handle hash fragments like #tid-21818-26495
+      // Optional: default step when none in URL (uncomment if needed)
+      // if (!step.value && !hunt.$state.wizard) {
+      //   step.value = 'welcome';
+      // }
+
+      // Hash #tid-{teamId}-{stopId} → redirect to dedicated checklist page (no modal)
       const handleHashFragment = () => {
-        if (!import.meta.env.SSR && route.hash) {
-          const hash = route.hash.substring(1); // Remove the #
-          
-          // Parse hash format: tid-{teamId}-{stopId} or similar
-          if (hash.startsWith('tid-')) {
-            const parts = hash.split('-');
-            if (parts.length >= 2) {
-              const teamId = parts[1];
-              const stopId = parts[2] || null;
-              
-              console.log('Hash fragment detected:', { teamId, stopId, hash });
-              
-              // Wait for component to render, then scroll to element or handle team ID
-              nextTick(() => {
-                // Try to find element with team ID
-                const teamElement = document.querySelector(`[data-team-id="${teamId}"]`);
-                if (teamElement) {
-                  teamElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  // Optionally highlight the element
-                  teamElement.classList.add('highlight-team');
-                  setTimeout(() => {
-                    teamElement.classList.remove('highlight-team');
-                  }, 2000);
-                } else {
-                  // If element not found, you might want to navigate to a specific step
-                  // For example, if it's a team view, navigate to step 5t (teams)
-                  if (!step.value || step.value === '') {
-                    // Could navigate to teams step if hash contains team ID
-                    // router.push(`/app/view/${id.value}/5t`);
-                  }
-                }
-              });
-            }
-          }
+        if (import.meta.env.SSR) return;
+        const hash = (route.hash || '').replace(/^#/, '');
+        if (!hash.startsWith('tid-')) return;
+        const parts = hash.split('-');
+        const teamId = parts[1];
+        const stopId = parts[2];
+        if (teamId && stopId && id.value) {
+          router.replace({
+            path: `/app/checklist/${id.value}/${stopId}/${teamId}`,
+            query: route.query,
+            hash: '',
+          });
         }
       };
 
-      // Handle hash on mount and route changes
-      onMounted(() => {
-        handleHashFragment();
-      });
+      onMounted(handleHashFragment);
+      watch(() => [route.hash, id.value], handleHashFragment);
 
-      watch(() => route.hash, () => {
-        handleHashFragment();
-      });
-
-      //const huntData = hunt.$state.currentHunt.hunt
-      //console.log('>>>>', huntData.race_id, hunt.getCurrent, hunt.$state)
-/*
-      watch(() => hunt.$state, () => {
-        console.log('Hunt State Watcher ', hunt.$state)
-      })
-*/
       return {
-        hunt, id, step, subStep
-      }
-    }
-  }
+        hunt,
+        id,
+        step,
+        subStep,
+        router,
+      };
+    },
+  };
 </script>
