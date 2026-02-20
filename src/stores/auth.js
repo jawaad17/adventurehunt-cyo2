@@ -4,7 +4,7 @@ import { waitFor } from '@/hooks/helpers';
 
 import axios from 'axios';
 
-const apiuri = import.meta.env.VITE_API_BASEURI;
+const apiuri = (import.meta.env.VITE_API_BASEURI || '').replace(/\/+$/, '');
 const cookiename = 'authToken';
 let ucookies, cookies;
 export const useAuth = defineStore('auth', {

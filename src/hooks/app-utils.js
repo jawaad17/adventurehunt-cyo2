@@ -3,10 +3,10 @@ import Cookies from 'universal-cookie';
 import { useSsrSync } from '@/hooks/ssr-sync';
 import { useAuth } from '@/stores/auth';
 
-const apiuri = import.meta.env.VITE_API_BASEURI;
+const apiuri = (import.meta.env.VITE_API_BASEURI || '').replace(/\/+$/, '');
 
 var conf = {
-  baseURL: apiuri
+  baseURL: apiuri,
 };
 
 const axiosInstance = axios.create(conf);

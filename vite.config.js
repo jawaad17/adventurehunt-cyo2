@@ -24,7 +24,7 @@ export default defineConfig({
     proxy: {
       // Avoid CORS in dev: browser calls same origin /services → proxied to API
       '/services': {
-        target: 'https://admin.adventurehunt.co',
+        target: 'https://staging.adventurehunt.co',
         changeOrigin: true,
         secure: true,
       },
