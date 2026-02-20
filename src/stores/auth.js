@@ -109,7 +109,6 @@ async function login (data) {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Accept': 'application/json'
       },
-      withCredentials: true,
       maxRedirects: 5,
       validateStatus: function (status) {
         // Accept status codes 200-399 (including redirects)
