@@ -103,8 +103,11 @@ export default {
               item: c.item,
               approved: c.is_approved || false,
               denied: c.is_denied || false,
-              points_adventure: c.points_adventure || 0,
-              points_fun: c.points_fun || 0,
+              points_adventure: c.points_adventure ?? 0,
+              points_fun: c.points_fun ?? 0,
+              // Default (task) points so we can restore when user switches Denied → Approve
+              default_points_adventure: c.task_points_adventure ?? c.points_adventure ?? 0,
+              default_points_fun: c.task_points_fun ?? c.points_fun ?? 0,
             })) || [],
             currentAdventurePoints: apiData.team_stop_status?.current_adventure_points || 0,
             currentFunPoints: apiData.team_stop_status?.current_fun_points || 0,

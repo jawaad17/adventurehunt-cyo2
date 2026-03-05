@@ -20,14 +20,6 @@
     <div v-if="formData.vstatus === 'approved'" class="alert alert-success mb-4">
       <div class="flex items-center justify-between">
         <span>This Team's Adventure Lists is already <strong>approved</strong> for this stop.</span>
-        <button
-          type="button"
-          class="btn btn-danger btn-xxs"
-          title="Reset will allow you to approve or deny the checklist below."
-          @click="handleReset"
-        >
-          Reset Status?
-        </button>
       </div>
     </div>
 
@@ -38,12 +30,7 @@
     <table class="table table-striped w-full border-collapse">
       <thead>
         <tr>
-          <th class="w-1/5 min-w-[160px]">
-            Admin
-            <a href="javascript:;" class="overrider text-blue-600 hover:underline ml-2" @click.prevent="toggleOverride">
-              override?
-            </a>
-          </th>
+          <th class="w-1/5 min-w-[160px]">Admin</th>
           <th>Status</th>
           <th class="w-3/5">Task</th>
           <th class="min-w-[60px] w-[5%] text-center text-xs">Adventure Pts</th>
@@ -68,7 +55,6 @@
                   value="APPROVED"
                   :checked="check.approved && !check.denied"
                   class="chk inp-approved mr-1"
-                  :data-pts="`${check.points_adventure}-${check.points_fun}`"
                   @change="handleChecklistChange(check.id, 'APPROVED')"
                 />
                 Approve
@@ -80,30 +66,13 @@
                   value="DENIED"
                   :checked="check.denied"
                   class="inp-denied mr-1"
-                  :data-pts="`${check.points_adventure}-${check.points_fun}`"
                   @change="handleChecklistChange(check.id, 'DENIED')"
                 />
                 Deny
               </label>
             </template>
-            <template v-else-if="!check.approved && formData.vstatus !== 'approved'">
-              <span class="ov-check" :class="{ hidden: !showOverride }">
-                <label class="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    :name="`overrider[${check.id}]`"
-                    :data-check="check.id"
-                    :data-pts="`${check.points_adventure}-${check.points_fun}`"
-                    v-model="check.overrideChecked"
-                    @change="computePoints"
-                  />
-                  done
-                </label>
-              </span>
-            </template>
-            <span v-else-if="formData.vstatus === 'approved'">
-              Approved
-            </span>
+            <span v-else-if="formData.vstatus === 'approved'">Approved</span>
+            <span v-else>—</span>
           </td>
           <td :class="check.approved ? 'text-success' : 'text-warning'">
             <i :class="check.approved ? 'fas fa-check' : 'fas fa-times'"></i>
@@ -137,12 +106,10 @@
             <span class="float-right">Total Points Earned:</span>
           </td>
           <td class="text-xs text-center total-adv-points" :data-pts="baseAdventurePoints">
-            <span class="base">{{ baseAdventurePoints }}</span>
-            <span class="computed">{{ overrideAdventurePoints > 0 ? ` (+${overrideAdventurePoints})` : '' }}</span>
+            {{ baseAdventurePoints }}
           </td>
           <td class="text-xs text-center total-fun-points" :data-pts="baseFunPoints">
-            <span class="base">{{ baseFunPoints }}</span>
-            <span class="computed">{{ overrideFunPoints > 0 ? ` (+${overrideFunPoints})` : '' }}</span>
+            {{ baseFunPoints }}
           </td>
         </tr>
 
@@ -190,15 +157,6 @@
       </tbody>
     </table>
 
-    <!-- Override Actions -->
-    <div v-if="showOverrideActions" class="actions-complete mt-4">
-      <button type="button" class="btn btn-success mr-2" @click="handleSaveOverrides(false)">
-        Save Overrides
-      </button>
-      <button type="button" class="btn btn-danger saveapprove" @click="handleSaveOverrides(true)">
-        Save Overrides and Approved
-      </button>
-    </div>
   </form>
 </template>
 
@@ -223,10 +181,7 @@ export default {
   emits: ['saved', 'error'],
   setup(props, { emit }) {
     const { $ax } = useAppUtils();
-    const showOverride = ref(false);
     const deniedReason = ref('');
-    const overrideAdventurePoints = ref(0);
-    const overrideFunPoints = ref(0);
     const isSubmitting = ref(false);
 
     const checklists = ref([]);
@@ -235,33 +190,25 @@ export default {
       () => props.formData,
       (newData) => {
         if (newData && newData.checklists) {
-          checklists.value = newData.checklists.map((c) => ({
-            ...c,
-            overrideChecked: false,
-          }));
+          checklists.value = newData.checklists.map((c) => ({ ...c }));
           deniedReason.value = newData.deniedReason || '';
         }
       },
       { immediate: true }
     );
 
-    const baseAdventurePoints = computed(() => {
-      if (props.formData?.currentAdventurePoints !== undefined) {
-        return props.formData.currentAdventurePoints;
-      }
-      return checklists.value
+    // Always compute from checklists so totals update when user toggles Approve/Deny
+    const baseAdventurePoints = computed(() =>
+      checklists.value
         .filter((c) => c.approved && !c.denied)
-        .reduce((sum, c) => sum + (c.points_adventure || 0), 0);
-    });
+        .reduce((sum, c) => sum + (Number(c.points_adventure) || 0), 0)
+    );
 
-    const baseFunPoints = computed(() => {
-      if (props.formData?.currentFunPoints !== undefined) {
-        return props.formData.currentFunPoints;
-      }
-      return checklists.value
+    const baseFunPoints = computed(() =>
+      checklists.value
         .filter((c) => c.approved && !c.denied)
-        .reduce((sum, c) => sum + (c.points_fun || 0), 0);
-    });
+        .reduce((sum, c) => sum + (Number(c.points_fun) || 0), 0)
+    );
 
     const hasApprovedItems = computed(() => {
       return checklists.value.some((c) => c.approved);
@@ -279,51 +226,36 @@ export default {
       );
     });
 
-    const showOverrideActions = computed(() => {
-      return showOverride.value && (overrideAdventurePoints.value > 0 || overrideFunPoints.value > 0);
-    });
-
-    function toggleOverride() {
-      showOverride.value = !showOverride.value;
-      if (!showOverride.value) {
-        checklists.value.forEach((c) => {
-          c.overrideChecked = false;
-        });
-        computePoints();
-      }
-    }
-
     function handleChecklistChange(checkId, status) {
-      const check = checklists.value.find((c) => c.id === checkId);
-      if (check) {
+      const list = checklists.value;
+      const count = list.length || 1;
+      const fallbackAdv = props.formData ? Math.round(Number(props.formData.maxPointsAdventure) / count) : 0;
+      const fallbackFun = props.formData ? Math.round(Number(props.formData.maxPointsFun) / count) : 0;
+
+      checklists.value = list.map((c) => {
+        if (c.id !== checkId) return c;
         if (status === 'APPROVED') {
-          check.approved = true;
-          check.denied = false;
-        } else if (status === 'DENIED') {
-          check.approved = true;
-          check.denied = true;
+          const adv = Number(c.default_points_adventure ?? c.points_adventure) || fallbackAdv;
+          const fun = Number(c.default_points_fun ?? c.points_fun) || fallbackFun;
+          return {
+            ...c,
+            approved: true,
+            denied: false,
+            points_adventure: adv,
+            points_fun: fun,
+          };
         }
-        // Trigger reactivity update for computed points
-        checklists.value = [...checklists.value];
-      }
+        if (status === 'DENIED') {
+          return { ...c, approved: true, denied: true };
+        }
+        return c;
+      });
     }
 
     function handleDenyAll() {
-      checklists.value.forEach((check) => {
-        if (check.approved) {
-          check.denied = true;
-        }
-      });
-    }
-
-    function computePoints() {
-      overrideAdventurePoints.value = 0;
-      overrideFunPoints.value = 0;
-      const checkedOverrides = checklists.value.filter((c) => c.overrideChecked);
-      checkedOverrides.forEach((c) => {
-        overrideAdventurePoints.value += c.points_adventure || 0;
-        overrideFunPoints.value += c.points_fun || 0;
-      });
+      checklists.value = checklists.value.map((c) =>
+        c.approved ? { ...c, denied: true } : c
+      );
     }
 
     function buildSavePayload(action) {
@@ -344,8 +276,6 @@ export default {
       } else if (action === 'denied') {
         payload.denied = 'Update List';
         payload.denied_reason = deniedReason.value;
-      } else if (action === 'reset') {
-        payload.reset = 'Reset Status?';
       }
       return payload;
     }
@@ -365,48 +295,6 @@ export default {
         return;
       }
       await submitForm(buildSavePayload('denied'));
-    }
-
-    async function handleReset() {
-      await submitForm(buildSavePayload('reset'));
-    }
-
-    async function handleSaveOverrides(approve) {
-      const overrideData = {
-        tid: parseInt(props.formData.teamId, 10),
-        rid: parseInt(props.formData.raceId, 10),
-        sid: parseInt(props.formData.stopId, 10),
-        advpts: props.formData.maxPointsAdventure,
-        funpts: props.formData.maxPointsFun,
-        adv_pts: overrideAdventurePoints.value,
-        fun_pts: overrideFunPoints.value,
-        checklists: checklists.value.filter((c) => c.overrideChecked).map((c) => c.id),
-        vstatus: approve ? 'approved' : 'pending',
-      };
-
-      try {
-        isSubmitting.value = true;
-        const base = props.submitBaseUrl.replace(/\/$/, '');
-        const url = base ? `${base}/save_stopah_overrides` : 'save_stopah_overrides';
-        const { data } = await $ax.post(url, overrideData);
-        if (data.status === 'success') {
-          alert('Override Saved.');
-          emit('saved', data);
-          if (typeof window !== 'undefined') {
-            window.location.reload();
-          }
-        } else {
-          alert(data.message || 'Unable to update, please try again later.');
-          emit('error', data);
-        }
-      } catch (e) {
-        console.error('Save override error', e);
-        const errorMsg = e.response?.data?.message || e.message || 'Unable to update, please try again later.';
-        alert(errorMsg);
-        emit('error', e);
-      } finally {
-        isSubmitting.value = false;
-      }
     }
 
     async function submitForm(payload) {
@@ -438,27 +326,19 @@ export default {
     }
 
     return {
-      showOverride,
       deniedReason,
       checklists,
       baseAdventurePoints,
       baseFunPoints,
-      overrideAdventurePoints,
-      overrideFunPoints,
       hasApprovedItems,
       hasDeniedItems,
       canApprove,
-      showOverrideActions,
       isSubmitting,
-      toggleOverride,
       handleChecklistChange,
       handleDenyAll,
-      computePoints,
       handleSubmit,
       handleApprove,
       handleDeny,
-      handleReset,
-      handleSaveOverrides,
     };
   },
 };
