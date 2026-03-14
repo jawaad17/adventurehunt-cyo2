@@ -106,7 +106,7 @@
         </div>
 
         <p class="copyright">
-            Copyright 2021. Adventure Hunt. All Rights Reserved.
+            Copyright {{ new Date().getFullYear() }}. Adventure Hunt. All Rights Reserved.
         </p>
         <pre style="display:none;">
             {{JSON.stringify(data, null, 2)}}

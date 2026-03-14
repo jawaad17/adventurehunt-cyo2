@@ -47,7 +47,7 @@
 		</div>
 
 		<p class="text-medium-gray text-xs mt-auto pt-10">
-			Copyright 2021. Adventure Hunt. All Rights Reserved.
+			Copyright {{ new Date().getFullYear() }}. Adventure Hunt. All Rights Reserved.
 		</p>
 	</div>
 </template>
